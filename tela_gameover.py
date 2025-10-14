@@ -3,7 +3,11 @@ import pygame
 class TelaGameOver:
     def __init__(self, window):
         self.window = window
-        
+
+        # Música
+        pygame.mixer.music.load('musicas_pygame/game_over.mp3')
+        pygame.mixer.music.play(0)
+
     def desenhar(self):
         pygame.display.update()
         
