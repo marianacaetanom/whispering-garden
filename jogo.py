@@ -25,8 +25,8 @@ class Jogo:
             elif self.estado == "jogo":
                 if self.tela_jogo is None:
                     self.tela_jogo = TelaJogo(self.window)
-                    
-                self.tela_jogo.desenhar(self.window)
+
+                self.tela_jogo.desenhar()
                 self.estado = self.tela_jogo.update()
                 
             elif self.estado == "gameover":
