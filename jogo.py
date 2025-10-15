@@ -7,8 +7,8 @@ from tela_gameover import *
 class Jogo:
     def __init__(self):
         pygame.init()
-        self.window = pygame.display.set_mode((700, 780))
-        pygame.display.set_caption('Jogo')
+        self.window = pygame.display.set_mode((1400, 770))
+        pygame.display.set_caption('Whispering Garden')
         
         self.estado = "inicio"
         self.tela_inicial = TelaInicial(self.window)

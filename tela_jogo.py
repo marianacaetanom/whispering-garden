@@ -3,9 +3,11 @@ import pygame
 class TelaJogo:
     def __init__(self, window):
         self.window = window
-
-        pygame.mixer.music.play()
-             
+        
+        # Música
+        pygame.mixer.music.load('musicas_pygame/tela_jogo.mp3')
+        pygame.mixer.music.play(-1)
+    
     def desenhar(self):
         pygame.display.update()
         
