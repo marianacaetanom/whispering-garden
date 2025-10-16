@@ -14,8 +14,6 @@ class Jogo:
         self.tela_jogo = None
         self.tela_gameover = TelaGameOver(self.window)
 
-
-        
     def rodar(self):
         rodando = True
         

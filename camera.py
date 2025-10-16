@@ -8,7 +8,7 @@ class Camera: # Código extraído de https://youtu.be/XmSv2V69Y7A?si=vd3xk9CGbFf
         self.offset = vetor(0, 0)
         self.offset_float = vetor(0, 0)
         self.DISPLAY_W, self.DISPLAY_H = 480, 270
-        self.CONST = vetor(-self.DISPLAY_W / 2 + player.rect.w / 2, -self.player.ground_y + 20)
+        self.CONST = vetor(-self.DISPLAY_W / 2 + player.altura_player / 2, -self.DISPLAY_H / 2 + player.largura_player / 2)
 
     def scroll(self):
         # faz a camera seguir o jogador

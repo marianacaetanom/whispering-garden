@@ -8,13 +8,10 @@ class TelaJogo:
     def __init__(self, window):
         self.window = window
 
-        self.largura, self.altura = self.window.get_size()
+        self.largura, self.altura = 1440, 800
 
         # Carrega a imagem do fundo
-        fundo_original = pygame.image.load('img/cenario_verao.png').convert()
-
-        # Redimensiona o fundo
-        self.fundo = pygame.transform.scale(fundo_original, (self.largura, self.altura))
+        self.fundo = pygame.image.load('img/cenario_verao_extendido.png').convert()
 
         # Carrega o mapa inicial
         self.mapa = Mapa('mapas/fase1_mapa.tmx')
