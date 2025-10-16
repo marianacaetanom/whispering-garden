@@ -44,6 +44,10 @@ class Player(pygame.sprite.Sprite):
         self.gravidade = 1
         self.no_chao = False
 
+        # Sistema de tiro
+        self.ultimo_tiro = 0
+        self.cooldown_tiro = 500 
+
     def atualizar_animacao(self): # Referência: https://www.youtube.com/watch?v=G8MYGDf_9ho
         t1 = pygame.time.get_ticks()
         
@@ -105,8 +109,22 @@ class Player(pygame.sprite.Sprite):
                     self.rect.top = bloco.rect.bottom
                     self.vel_y = 0
 
-    def update(self, keys_pressed, plataformas):
-        # Reset estados de movimento
+    def atirar(self, grupo_tiros):
+        # Verifica cooldown
+        agora = pygame.time.get_ticks()
+        if agora - self.ultimo_tiro > self.cooldown_tiro:
+            self.ultimo_tiro = agora
+            
+            # Cria o tiro na posição baseada na direção
+            if self.direita:
+                tiro = TiroPoder(self.rect.right, self.rect.centery, self.direita)
+            else:
+                tiro = TiroPoder(self.rect.left, self.rect.centery, self.direita)
+            
+            grupo_tiros.add(tiro)
+
+    def update(self, keys_pressed, plataformas, grupo_tiros):
+        # Reseta os estados de movimento
         self.vel_x = 0
         self.andando = False
         self.parado = True
@@ -127,6 +145,9 @@ class Player(pygame.sprite.Sprite):
         if (keys_pressed[pygame.K_w] or keys_pressed[pygame.K_UP]) and self.no_chao:
             self.pular()
 
+        if keys_pressed[pygame.K_SPACE]:
+            self.atirar(grupo_tiros)
+
         # Aplica física
         self.gravidade_queda()
 
@@ -143,18 +164,31 @@ class Player(pygame.sprite.Sprite):
         # Atualiza animação
         self.atualizar_animacao()
 
-class (pygame.sprite.Sprite):
-    def __init__(self, x, y):
+
+class TiroPoder(pygame.sprite.Sprite):
+    def __init__(self, x, y, direita):
         super().__init__()
-        self.image = pygame.transform.scale(pygame.image.load(''), (10, 20))
+        
+        # Carrega a imagem
+        self.image = pygame.transform.scale(pygame.image.load('img/poder_tiro.png'), (10, 5)).convert_alpha()
+        self.image.set_colorkey((0,0,0))
+        
         self.rect = self.image.get_rect()
-        self.rect.centerx = x
-        self.rect.bottom = y
-        self.velocidade = -300
+        
+        # Posiciona o tiro baseado na direção
+        if direita:
+            self.rect.left = x 
+            self.rect.centery = y
+            self.velocidade = 300 
+        else:
+            self.rect.right = x 
+            self.rect.centery = y
+            self.velocidade = -300  
         
     def update(self, delta_t, altura_tela, largura_tela):
-        self.rect.y += self.velocidade * delta_t
+        # Move o tiro
+        self.rect.x += self.velocidade * delta_t
         
         # Remove o tiro se sair da tela
-        if self.rect.bottom < 0:
+        if self.rect.right < 0 or self.rect.left > largura_tela:
             self.kill()
