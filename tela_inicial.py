@@ -15,7 +15,10 @@ class TelaInicial:
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
                 return "sair"
-            if evento.type == pygame.KEYDOWN and evento.key == pygame.K_SPACE:
-                return "jogo"
+            if evento.type == pygame.KEYDOWN:
+                if evento.key == pygame.K_SPACE:
+                    return "jogo"
+                if evento.key == pygame.K_ESCAPE:
+                    return "sair"
             
         return "inicio"
