@@ -1,4 +1,5 @@
 import pygame
+from spritesheet import SpriteSheet
 
 class Inimigo(pygame.sprite.Sprite):
     def __init__(self, x, y, w=48, h=48):
@@ -67,7 +68,13 @@ class Mariposa(Inimigo):
     def __init__(self, x, y, w=48, h=48):
         super().__init__(x, y, w, h)
 
-        # CARREGAR A IMAGEM AQUI
+        # Carrega sprite sheet
+        sprite_sheet_imagem = pygame.image.load("img/mariposa_spritesheet.png").convert_alpha()
+        self.sprite_sheet = SpriteSheet(sprite_sheet_imagem)
+
+        # Cria frame
+        self.image = self.sprite_sheet.obter_imagem(1, 48, 48, 1)
+        self.rect = self.image.get_rect(center=(x, y))
 
         self.rect.x = x
         self.rect.y = y
@@ -94,7 +101,14 @@ class Caracol(Inimigo):
     def __init__(self, x, y, w=48, h=48):
         super().__init__(x, y, w, h)
 
-        # CARREGAR A IMAGEM AQUI
+        # Carrega sprite sheet
+        sprite_sheet_imagem = pygame.image.load("img/caracol_spritesheet.png").convert_alpha()
+        self.sprite_sheet = SpriteSheet(sprite_sheet_imagem)
+
+        # Cria frame
+        self.image = self.sprite_sheet.obter_imagem(1, 48, 48, 1)
+        self.rect = self.image.get_rect(center=(x, y))
+
 
         self.rect.x = x
         self.rect.y = y
@@ -118,7 +132,13 @@ class Sapo(Inimigo):
     def __init__(self, x, y, w=48, h=48):
         super().__init__(x, y, w, h)
 
-        # CARREGAR A IMAGEM AQUI
+        # Carrega sprite sheet
+        sprite_sheet_imagem = pygame.image.load("img/sapo_spritesheet.png").convert_alpha()
+        self.sprite_sheet = SpriteSheet(sprite_sheet_imagem)
+
+        # Cria frame
+        self.image = self.sprite_sheet.obter_imagem(1, 48, 48, 1)
+        self.rect = self.image.get_rect(center=(x, y))
 
         self.rect.x = x
         self.rect.y = y

@@ -20,6 +20,8 @@ class TelaJogo:
         # Desenha o fundo
         self.window.blit(self.fundo, (0, 0))
 
+         
+
         # Atualiza a tela
         pygame.display.update()
 
