@@ -1,4 +1,6 @@
 import pygame
+import pytmx 
+from renderiza_mapa import Mapa
 from camera import *
 from player import *
 
@@ -6,13 +8,13 @@ class TelaJogo:
     def __init__(self, window):
         self.window = window
 
-        self.largura, self.altura = self.window.get_size()
+        self.largura, self.altura = 1440, 800
 
         # Carrega a imagem do fundo
-        fundo_original = pygame.image.load('img/cenario_verao.png').convert()
+        self.fundo = pygame.image.load('img/cenario_verao_extendido.png').convert()
 
-        # Redimensiona o fundo
-        self.fundo = pygame.transform.scale(fundo_original, (self.largura, self.altura))
+        # Carrega o mapa inicial
+        self.mapa = Mapa('mapas/fase1_mapa.tmx')
 
         # Música
         pygame.mixer.music.load('musicas_pygame/tela_jogo.mp3')
@@ -46,6 +48,8 @@ class TelaJogo:
         for tiro in self.grupo_tiros:
             canvas.blit(tiro.image, (tiro.rect.x - self.camera.offset.x, tiro.rect.y - self.camera.offset.y))
         
+        self.mapa.draw(self.window)
+
         # Desenha o canvas na janela
         self.window.blit(canvas, (0, 0))
 

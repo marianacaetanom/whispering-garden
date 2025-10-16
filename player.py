@@ -8,6 +8,8 @@ class Player(pygame.sprite.Sprite):
         # Carrega sprite sheet
         self.sprite_sheet_imagem = pygame.image.load("img/player_spritesheet.png").convert_alpha()
         self.sprite_sheet = SpriteSheet(self.sprite_sheet_imagem)
+        self.altura_player = 30
+        self.largura_player = 10
 
         # Configurações de animação
         self.frame_index = 0
@@ -22,16 +24,20 @@ class Player(pygame.sprite.Sprite):
         
         # Frames de animação
         self.frames = {
-            'parado': [self.sprite_sheet.obter_imagem(4, 0, 100, 105, 3),
-                      self.sprite_sheet.obter_imagem(5, 0, 100, 105, 3)],
-            
-            'andando': [self.sprite_sheet.obter_imagem(1, 0, 100, 105, 3),
-                       self.sprite_sheet.obter_imagem(3, 0, 100, 105, 3),
-                       self.sprite_sheet.obter_imagem(4, 0, 100, 105, 3)],
-            
-            'pulando': [self.sprite_sheet.obter_imagem(2, 0, 100, 105, 3)]
+            'parado': [
+                self.sprite_sheet.obter_imagem(4, 0, 0, 100, 105, 3),  # frame 4
+                self.sprite_sheet.obter_imagem(5, 0, 0, 100, 105, 3)   # frame 5
+            ],
+            'andando': [
+                self.sprite_sheet.obter_imagem(1, 0, 0, 100, 105, 3),  # frame 1
+                self.sprite_sheet.obter_imagem(3, 0, 0, 100, 105, 3),  # frame 3
+                self.sprite_sheet.obter_imagem(4, 0, 0, 100, 105, 3)   # frame 4
+            ],
+            'pulando': [
+                self.sprite_sheet.obter_imagem(2, 0, 0, 100, 105, 3)   # frame 2
+            ]
         }
-        
+
         # Frame inicial
         self.image = self.frames['parado'][0]
         self.rect = self.image.get_rect(center=(x, y))
