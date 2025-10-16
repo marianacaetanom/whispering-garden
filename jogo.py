@@ -13,6 +13,8 @@ class Jogo:
         self.tela_inicial = TelaInicial(self.window)
         self.tela_jogo = None
         self.tela_gameover = TelaGameOver(self.window)
+
+
         
     def rodar(self):
         rodando = True
@@ -40,6 +42,7 @@ class Jogo:
                 rodando = False
                 
         pygame.quit()
+
 
 if __name__ == "__main__":
     jogo = Jogo()
