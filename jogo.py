@@ -6,7 +6,7 @@ from tela_gameover import *
 class Jogo:
     def __init__(self):
         pygame.init()
-        self.window = pygame.display.set_mode((0,0), pygame.FULLSCREEN)
+        self.window = pygame.display.set_mode((1440, 800))
         pygame.display.set_caption('Whispering Garden')
         
         self.estado = "jogo"

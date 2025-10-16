@@ -1,4 +1,6 @@
 import pygame
+import pytmx 
+from renderiza_mapa import Mapa
 
 class TelaJogo:
     def __init__(self, window):
@@ -12,6 +14,9 @@ class TelaJogo:
         # Redimensiona o fundo
         self.fundo = pygame.transform.scale(fundo_original, (largura, altura))
 
+        # Carrega o mapa inicial
+        self.mapa = Mapa('mapas/fase1_mapa.tmx')
+
         # Música
         pygame.mixer.music.load('musicas_pygame/tela_jogo.mp3')
         pygame.mixer.music.play(-1)
@@ -19,6 +24,8 @@ class TelaJogo:
     def desenhar(self):
         # Desenha o fundo
         self.window.blit(self.fundo, (0, 0))
+
+        self.mapa.draw(self.window)
 
          
 
