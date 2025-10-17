@@ -5,6 +5,9 @@ class Player(pygame.sprite.Sprite):
     def __init__(self, x, y):
         super().__init__()
 
+        #adiciona vida
+        self.vida = 3
+
         # Carrega sprite sheet
         self.sprite_sheet_imagem = pygame.image.load("img/player_spritesheet.png").convert_alpha()
         self.sprite_sheet = SpriteSheet(self.sprite_sheet_imagem)
