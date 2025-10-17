@@ -83,6 +83,7 @@ class Player(pygame.sprite.Sprite):
             # Inverte a imagem
             if not self.direita:
                 self.image = pygame.transform.flip(self.image, True, False)
+                self.image.set_colorkey((0, 0, 0))
 
     def gravidade_queda(self):
         self.vel_y += self.gravidade
@@ -98,23 +99,21 @@ class Player(pygame.sprite.Sprite):
     def colisao_horizontal(self, plataformas):
         for bloco in plataformas:
             if self.rect.colliderect(bloco.rect):
-                if self.vel_x > 0:
+                if self.vel_x > 0:  # Movendo para direita
                     self.rect.right = bloco.rect.left
-                if self.vel_x < 0:
+                if self.vel_x < 0:  # Movendo para esquerda
                     self.rect.left = bloco.rect.right
 
     def colisao_vertical(self, plataformas):
         self.no_chao = False
-
         for bloco in plataformas:
             if self.rect.colliderect(bloco.rect):
-                if self.vel_y > 0:
+                if self.vel_y > 0:  # Caindo
                     self.rect.bottom = bloco.rect.top
                     self.vel_y = 0
                     self.no_chao = True
-                    self.pulando = False 
-
-                if self.vel_y < 0:
+                    self.pulando = False
+                elif self.vel_y < 0:  # Pulando
                     self.rect.top = bloco.rect.bottom
                     self.vel_y = 0
 
@@ -201,3 +200,4 @@ class TiroPoder(pygame.sprite.Sprite):
         # Remove o tiro se sair da tela
         if self.rect.right < 0 or self.rect.left > largura_tela:
             self.kill()
+
