@@ -10,6 +10,7 @@ class Player(pygame.sprite.Sprite):
 
         # Carrega sprite sheet
         self.sprite_sheet_imagem = pygame.image.load("img/player_spritesheet.png").convert_alpha()
+
         self.sprite_sheet = SpriteSheet(self.sprite_sheet_imagem)
         self.altura_player = 30
         self.largura_player = 10
