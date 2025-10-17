@@ -2,7 +2,9 @@ import pygame
 import pytmx 
 from renderiza_mapa import Mapa
 from camera import *
-from player import *
+from player import Player
+from os import path
+import jogo
 
 class TelaJogo:
     def __init__(self, window):
@@ -27,17 +29,32 @@ class TelaJogo:
         pygame.mixer.music.load('musicas_pygame/tela_jogo.mp3')
         pygame.mixer.music.play(-1)
 
-        # Cria o jogador (posição inicial no centro da tela)
-        self.player = Player(self.largura // 2, self.altura // 2)
+
+        # Variável para o ajuste de velocidade sprite do player
+        clock = pygame.time.Clock()
+
+        # Estabelece a pasta que contem as figuras e sons.
+        img_dir = path.join(path.dirname(__file__), 'img')
+
+        # Carrega spritesheet
+        self.player_sheet = pygame.image.load(path.join(img_dir, 'player_spritesheet.png')).convert_alpha()
+
+        # Cria Sprite do jogador
+        self.player = Player(self.player_sheet)
+        # Cria um grupo de todos os sprites e adiciona o jogador.
+        self.all_sprites = pygame.sprite.Group()
+        self.all_sprites.add(self.player)
         
-        # Cria a câmera
-        self.camera = Camera(self.player)
+
+        # Cria a câmera passando o player e as dimensões da janela
+        self.camera = Camera(self.player, self.largura, self.altura)
         
         # Grupos de sprites
         self.grupo_tiros = pygame.sprite.Group()
         
         # Clock para delta time
         self.clock = pygame.time.Clock()
+
 
     def carregar_colisoes(self):
         for layer in self.tmx_data.visible_layers:
@@ -58,31 +75,36 @@ class TelaJogo:
     
 
     def desenhar(self):
-        canvas = pygame.Surface((self.largura, self.altura))
+        # Cria uma superfície menor (área visível)
+        canvas = pygame.Surface((self.camera.DISPLAY_W, self.camera.DISPLAY_H))
         
         # Atualiza a posição da câmera
         self.camera.scroll()
         
         # Desenha o fundo com offset da câmera
         canvas.blit(self.fundo, (0 - self.camera.offset.x, 0 - self.camera.offset.y))
+
         
-        # DESENHA OS TILES DE COLISÃO
+        # desenha os tiles de colisao
         for bloco in self.plataformas:
             if hasattr(bloco, 'image') and bloco.image:
                 canvas.blit(bloco.image, (bloco.rect.x - self.camera.offset.x, bloco.rect.y - self.camera.offset.y))
         
         # Desenha o jogador
-        img_player = pygame.transform.scale(self.player.image, (100, 120))
-        img_player.set_colorkey((0, 0, 0))
-        canvas.blit(img_player, (self.player.rect.x - self.camera.offset.x, self.player.rect.y - self.camera.offset.y))
-
+        for sprite in self.all_sprites:
+            canvas.blit(sprite.image, (self.player.rect.x - self.camera.offset.x, self.player.rect.y - self.camera.offset.y))
         
         # Desenha os tiros
         for tiro in self.grupo_tiros:
             canvas.blit(tiro.image, (tiro.rect.x - self.camera.offset.x, tiro.rect.y - self.camera.offset.y))
 
-        # Desenha o canvas na janela
-        self.window.blit(canvas, (0, 0))
+        # Escala o canvas para o tamanho da janela (efeito zoom)
+        canvas_escalado = pygame.transform.scale(canvas, (self.largura, self.altura))
+        
+        # Desenha o canvas escalado na janela
+        self.window.blit(canvas_escalado, (0, 0))
+        
+        # Atualiza a tela
         pygame.display.update()
 
     def update(self):
@@ -92,12 +114,37 @@ class TelaJogo:
         # Captura teclas pressionadas
         keys_pressed = pygame.key.get_pressed()
         
-        for evento in pygame.event.get():
-            if evento.type == pygame.QUIT:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
                 return "sair"
-            if evento.type == pygame.KEYDOWN:
-                if evento.key == pygame.K_ESCAPE:
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
                     return "sair"
+                
+            if (event.type == pygame.KEYDOWN and event.key == pygame.K_LEFT) or (event.type == pygame.KEYDOWN and event.key == pygame.K_a):
+                self.player.state = self.player.andando
+            if (event.type == pygame.KEYUP and event.key == pygame.K_LEFT) or (event.type == pygame.KEYUP and event.key == pygame.K_a):
+                self.player.state = self.player.parado
+
+
+            if (event.type == pygame.KEYDOWN and event.key == pygame.K_RIGHT) or (event.type == pygame.KEYDOWN and event.key == pygame.K_d):
+                self.player.state = self.player.andando
+            if (event.type == pygame.KEYUP and event.key == pygame.K_RIGHT) or (event.type == pygame.KEYUP and event.key == pygame.K_d):
+                self.player.state = self.player.parado
+                
+
+            if (event.type == pygame.KEYDOWN and event.key == pygame.K_UP) or (event.type == pygame.KEYDOWN and event.key == pygame.K_w):
+                self.player.state = self.player.pulando
+            if (event.type == pygame.KEYUP and event.key == pygame.K_UP) or (event.type == pygame.KEYUP and event.key == pygame.K_w):
+                self.player.state = self.player.pulando
+
+
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                self.player.state = self.player.atacando
+            if event.type == pygame.KEYUP and event.key == pygame.K_SPACE:
+                self.player.state = self.player.parado
+
+                
 
         # Atualiza o jogador
         self.player.update(keys_pressed, self.plataformas, self.grupo_tiros)

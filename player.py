@@ -1,90 +1,72 @@
 import pygame
-from spritesheet import SpriteSheet
+from spritesheet import *
+from tela_jogo import *
+
+
 
 class Player(pygame.sprite.Sprite):
-    def __init__(self, x, y):
-        super().__init__()
+    parado = 0
+    andando = 1
+    pulando = 2
+    atacando = 3
+    def __init__(self, player_sheet):
+
+        # Construtor da classe pai (Sprite).
+        pygame.sprite.Sprite.__init__(self)
 
         #adiciona vida
         self.vida = 3
 
-        # Carrega sprite sheet
-        self.sprite_sheet_imagem = pygame.image.load("img/player_spritesheet.png").convert_alpha()
+        self.largura_player = 600
+        self.altura_player = 80
 
-        self.sprite_sheet = SpriteSheet(self.sprite_sheet_imagem)
-        self.altura_player = 30
-        self.largura_player = 10
+        # Aumenta o tamanho do spritesheet para ficar mais fácil de ver
+        player_sheet = pygame.transform.scale(player_sheet, (self.largura_player, self.altura_player))
 
-        # Configurações de animação
-        self.frame_index = 0
-        self.vel_animacao = 0.1
-        self.last_update = pygame.time.get_ticks()
-        
-        # Estados do player
-        self.parado = True
-        self.andando = False
-        self.pulando = False
-        self.direita = True 
-        
-        # Frames de animação
-        self.frames = {
-            'parado': [
-                self.sprite_sheet.obter_imagem(4, 0, 0, 100, 105, 3),  # frame 4
-                self.sprite_sheet.obter_imagem(5, 0, 0, 100, 105, 3)   # frame 5
-            ],
-            'andando': [
-                self.sprite_sheet.obter_imagem(1, 0, 0, 100, 105, 3),  # frame 1
-                self.sprite_sheet.obter_imagem(3, 0, 0, 100, 105, 3),  # frame 3
-                self.sprite_sheet.obter_imagem(4, 0, 0, 100, 105, 3)   # frame 4
-            ],
-            'pulando': [
-                self.sprite_sheet.obter_imagem(2, 0, 0, 100, 105, 3)   # frame 2
-            ]
+
+        self.direita = True
+        self.esquerda = False
+
+        # Define sequências de sprites de cada animação
+        spritesheet = load_spritesheet(player_sheet, 1, 6)
+        self.animations = {
+            Player.parado: spritesheet[3:5],
+            Player.andando: spritesheet[0:2],
+            Player.pulando: spritesheet[0:3],
+            Player.atacando: spritesheet[5:6],
         }
+        # Define estado atual (que define qual animação deve ser mostrada)
+        self.state = Player.parado
+        # Define animação atual
+        self.animation = self.animations[self.state]
+        # Inicializa o primeiro quadro da animação
+        self.frame = 0
+        self.image = self.animation[self.frame]
+        # Detalhes sobre o posicionamento.
+        self.rect = self.image.get_rect()
+        
+        # Centraliza na tela.
+        self.rect.centerx = 1440 / 2
+        self.rect.centery = 800 / 2
 
-        # Frame inicial
-        self.image = self.frames['parado'][0]
-        self.rect = self.image.get_rect(center=(x, y))
+        # Guarda o tick da primeira imagem
+        self.last_update = pygame.time.get_ticks()
+
+        # Controle de ticks de animação: troca de imagem a cada self.frame_ticks milissegundos.
+        self.frame_ticks = 300
+
 
         # Física
         self.vel_x = 0
         self.vel_y = 0
         self.velocidade = 5
-        self.pulo_forca = -15
+        self.pulo_forca = -20
         self.gravidade = 1
         self.no_chao = False
 
         # Sistema de tiro
         self.ultimo_tiro = 0
         self.cooldown_tiro = 500 
-
-    def atualizar_animacao(self): # Referência: https://www.youtube.com/watch?v=G8MYGDf_9ho
-        t1 = pygame.time.get_ticks()
-        
-        # Verifica se precisa atualizar o frame
-        if t1 - self.last_update > self.vel_animacao * 1000: 
-            self.last_update = t1
-            
-            # Diz qual animação usar
-            if self.pulando:
-                animacao = 'pulando'
-            elif self.andando:
-                animacao = 'andando'
-            else:
-                animacao = 'parado'
-            
-            # Atualiza frame index
-            self.frame_index += 1
-            if self.frame_index >= len(self.frames[animacao]):
-                self.frame_index = 0
-            
-            # Atualiza imagem
-            self.image = self.frames[animacao][self.frame_index]
-            
-            # Inverte a imagem
-            if not self.direita:
-                self.image = pygame.transform.flip(self.image, True, False)
-                self.image.set_colorkey((0, 0, 0))
 
     def gravidade_queda(self):
         self.vel_y += self.gravidade
@@ -132,23 +114,21 @@ class Player(pygame.sprite.Sprite):
             
             grupo_tiros.add(tiro)
 
+    def draw(self, surface):
+        super().draw()
+        pygame.draw_rect(surface, (255,0,0) , self.rect)
+
     def update(self, keys_pressed, plataformas, grupo_tiros):
         # Reseta os estados de movimento
         self.vel_x = 0
-        self.andando = False
-        self.parado = True
         
         # Setinhas e awsd
         if keys_pressed[pygame.K_a] or keys_pressed[pygame.K_LEFT]:
             self.vel_x = -self.velocidade
-            self.andando = True
-            self.parado = False
             self.direita = False
             
         if keys_pressed[pygame.K_d] or keys_pressed[pygame.K_RIGHT]:
             self.vel_x = self.velocidade
-            self.andando = True
-            self.parado = False
             self.direita = True
             
         if (keys_pressed[pygame.K_w] or keys_pressed[pygame.K_UP]) and self.no_chao:
@@ -170,16 +150,46 @@ class Player(pygame.sprite.Sprite):
             self.rect.y += self.vel_y
             self.colisao_vertical(plataformas)
         
+
         # Atualiza animação
         self.atualizar_animacao()
 
+
+    def atualizar_animacao(self):
+       # Verifica o tick atual.
+        now = pygame.time.get_ticks()
+
+        # Verifica quantos ticks se passaram desde a ultima mudança de frame.
+        elapsed_ticks = now - self.last_update
+        # Se já está na hora de mudar de imagem...
+        if elapsed_ticks > self.frame_ticks:
+
+            # Marca o tick da nova imagem.
+            self.last_update = now
+
+            # Avança um quadro.
+            self.frame += 1
+
+            # Atualiza animação atual
+            self.animation = self.animations[self.state]
+            # Reinicia a animação caso o índice da imagem atual seja inválido
+            if self.frame >= len(self.animation):
+                self.frame = 0
+            
+            # Armazena a posição do centro da imagem
+            center = self.rect.center
+            # Atualiza imagem atual
+            self.image = self.animation[self.frame]
+            # Atualiza os detalhes de posicionamento
+            self.rect = self.image.get_rect()
+            self.rect.center = center
 
 class TiroPoder(pygame.sprite.Sprite):
     def __init__(self, x, y, direita):
         super().__init__()
         
         # Carrega a imagem
-        self.image = pygame.transform.scale(pygame.image.load('img/poder_tiro.png'), (10, 5)).convert_alpha()
+        self.image = pygame.transform.scale(pygame.image.load('img/poder_tiro.png'), (45, 30)).convert_alpha()
         self.image.set_colorkey((0,0,0))
         
         self.rect = self.image.get_rect()
@@ -198,7 +208,7 @@ class TiroPoder(pygame.sprite.Sprite):
         # Move o tiro
         self.rect.x += self.velocidade * delta_t
         
-        # Remove o tiro se sair da tela
-        if self.rect.right < 0 or self.rect.left > largura_tela:
-            self.kill()
+        # # Remove o tiro se sair da tela
+        # if self.rect.right < 0 or self.rect.left > largura_tela:
+        #     self.kill()
 
