@@ -12,7 +12,7 @@ class Inimigo(pygame.sprite.Sprite):
         self.vel_final = 12  
 
         self.no_chao = False
-        self.hp = 3
+        self.hp = 1
         self.vivo = True
 
 
@@ -169,10 +169,10 @@ class Sapo(Inimigo):
         self.vel_y += self.gravidade
         self.rect.y += self.vel_y
 
-        if self.rect.bottom >= # Y DO CHAO DO MAPA:
-            self.rect.bottom = # Y DO CHAO DO MAPA
-            self.vel_y = 0
-            self.pulando = False
+        # if self.rect.bottom >= # Y DO CHAO DO MAPA:
+        #     self.rect.bottom = # Y DO CHAO DO MAPA
+        #     self.vel_y = 0
+        #     self.pulando = False
 
     def update(self, player, plataformas):
         self.movimentacao()
