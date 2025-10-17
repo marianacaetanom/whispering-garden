@@ -1,12 +1,23 @@
 import pygame
 
-class SpriteSheet(): # Código extraído de https://www.youtube.com/watch?v=M6e3_8LHc7A
-    def __init__(self, imagem):
-        self.sheet = imagem
+def load_spritesheet(spritesheet, rows, columns):
+    # Calcula a largura e altura de cada sprite.
+    sprite_width = spritesheet.get_width() // columns
+    sprite_height = spritesheet.get_height() // rows
+    
+    # Percorre todos os sprites adicionando em uma lista.
+    sprites = []
+    for row in range(rows):
+        for column in range(columns):
+            # Calcula posição do sprite atual
+            x = column * sprite_width
+            y = row * sprite_height
+            # Define o retângulo que contém o sprite atual
+            dest_rect = pygame.Rect(x, y, sprite_width, sprite_height)
 
-    def obter_imagem(self, frame, x, y, largura, altura, escala):
-        imagem = pygame.Surface((largura, altura)).convert_alpha()
-        imagem.blit(self.sheet, (0, 0), (x, y, largura, altura))
-        imagem = pygame.transform.scale(imagem, (largura * escala, altura * escala))
-        imagem.set_colorkey((0, 0, 0))
-        return imagem
+            # Cria uma imagem vazia do tamanho do sprite
+            image = pygame.Surface((sprite_width, sprite_height), pygame.SRCALPHA)
+            # Copia o sprite atual (do spritesheet) na imagem
+            image.blit(spritesheet, (0, 0), dest_rect)
+            sprites.append(image)
+    return sprites
