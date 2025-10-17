@@ -4,13 +4,13 @@
   <properties>
    <property name="solid" value="Boolean"/>
   </properties>
-  <image source="../../../../Downloads/bloco_terra.png" width="72" height="72"/>
+  <image source="bloco_terra.png" width="72" height="72"/>
  </tileset>
  <tileset firstgid="10" name="bloco_terra2" tilewidth="24" tileheight="24" tilecount="9" columns="3">
-  <image source="../../../../Downloads/bloco_terra2.png" width="72" height="72"/>
+  <image source="bloco_terra2.png" width="72" height="72"/>
  </tileset>
  <tileset firstgid="19" name="bloco_terra3" tilewidth="24" tileheight="24" tilecount="9" columns="3">
-  <image source="../../../../Downloads/bloco_terra3.png" width="72" height="72"/>
+  <image source="bloco_terra3.png" width="72" height="72"/>
  </tileset>
  <layer id="2" name="Colisao" width="300" height="34">
   <properties>

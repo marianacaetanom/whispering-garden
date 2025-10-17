@@ -138,7 +138,7 @@ class Player(pygame.sprite.Sprite):
         self.andando = False
         self.parado = True
         
-        # Setinhas
+        # Setinhas e awsd
         if keys_pressed[pygame.K_a] or keys_pressed[pygame.K_LEFT]:
             self.vel_x = -self.velocidade
             self.andando = True

@@ -72,7 +72,10 @@ class TelaJogo:
                 canvas.blit(bloco.image, (bloco.rect.x - self.camera.offset.x, bloco.rect.y - self.camera.offset.y))
         
         # Desenha o jogador
-        canvas.blit(self.player.image, (self.player.rect.x - self.camera.offset.x, self.player.rect.y - self.camera.offset.y))
+        img_player = pygame.transform.scale(self.player.image, (100, 120))
+        img_player.set_colorkey((0, 0, 0))
+        canvas.blit(img_player, (self.player.rect.x - self.camera.offset.x, self.player.rect.y - self.camera.offset.y))
+
         
         # Desenha os tiros
         for tiro in self.grupo_tiros:
