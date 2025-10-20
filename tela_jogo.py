@@ -5,6 +5,7 @@ from camera import *
 from player import Player
 from os import path
 import jogo
+import inimigos
 
 class TelaJogo:
     def __init__(self, window):
@@ -12,7 +13,8 @@ class TelaJogo:
         self.largura, self.altura = 1440, 800
 
         # Carrega a imagem do fundo
-        self.fundo = pygame.image.load('img/cenario_verao_extendido.png').convert()
+        img_fundo = pygame.image.load('img/cenario_verao_extendido.png').convert()
+        self.fundo = pygame.transform.scale(img_fundo, (7200, 816))
 
         # Carrega o mapa inicial
         self.tmx_data = pytmx.util_pygame.load_pygame("mapas/fase1_mapa.tmx")
