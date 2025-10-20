@@ -5,7 +5,7 @@ from camera import *
 from player import Player
 from os import path
 import jogo
-import inimigos
+from inimigos import *
 
 class TelaJogo:
     def __init__(self, window):

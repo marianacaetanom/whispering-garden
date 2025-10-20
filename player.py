@@ -214,6 +214,7 @@ class TiroPoder(pygame.sprite.Sprite):
             self.rect.right = x 
             self.rect.centery = y
             self.velocidade = -300  
+            self.image = pygame.transform.flip(self.image, True, False)
         
     def update(self, delta_t, altura_tela, largura_tela):
         # Move o tiro
