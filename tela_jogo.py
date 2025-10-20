@@ -5,6 +5,8 @@ from camera import *
 from player import Player
 from os import path
 import jogo
+from inimigos import *
+from objetos import *
 
 class TelaJogo:
     def __init__(self, window):
@@ -12,12 +14,17 @@ class TelaJogo:
         self.largura, self.altura = 1440, 800
 
         # Carrega a imagem do fundo
-        self.fundo = pygame.image.load('img/cenario_verao_extendido.png').convert()
+        img_fundo = pygame.image.load('img/cenario_verao_extendido.png').convert()
+        self.fundo = pygame.transform.scale(img_fundo, (7200, 816))
 
         # Carrega o mapa inicial
         self.tmx_data = pytmx.util_pygame.load_pygame("mapas/fase1_mapa.tmx")
         self.tile_w = self.tmx_data.tilewidth
         self.tile_h = self.tmx_data.tileheight
+        
+        # Calcula o tamanho total do mapa
+        self.largura_mapa = self.tmx_data.width * self.tile_w
+        self.altura_mapa = self.tmx_data.height * self.tile_h
         
         # Inicializa a lista de plataformas
         self.plataformas = []
@@ -28,7 +35,6 @@ class TelaJogo:
         # Música
         pygame.mixer.music.load('musicas_pygame/tela_jogo.mp3')
         pygame.mixer.music.play(-1)
-
 
         # Variável para o ajuste de velocidade sprite do player
         clock = pygame.time.Clock()
@@ -45,15 +51,23 @@ class TelaJogo:
         self.all_sprites = pygame.sprite.Group()
         self.all_sprites.add(self.player)
         
-
-        # Cria a câmera passando o player e as dimensões da janela
-        self.camera = Camera(self.player, self.largura, self.altura)
+        # Cria a câmera passando o player, dimensões da janela E do mapa
+        self.camera = Camera(self.player, self.largura, self.altura, self.largura_mapa, self.altura_mapa)
         
         # Grupos de sprites
         self.grupo_tiros = pygame.sprite.Group()
+
+        # moedas
+        self.moedas = Moeda()
+
+        # fonte para escritos
+        self.fonte_moedas = pygame.font.Font(None, 30)
         
         # Clock para delta time
         self.clock = pygame.time.Clock()
+
+        #moedas
+
 
 
     def carregar_colisoes(self):
@@ -89,10 +103,27 @@ class TelaJogo:
         for bloco in self.plataformas:
             if hasattr(bloco, 'image') and bloco.image:
                 canvas.blit(bloco.image, (bloco.rect.x - self.camera.offset.x, bloco.rect.y - self.camera.offset.y))
+
+        # desenha as moedas
+        for hb in self.moedas.hitboxes:
+            img_rect = self.moedas.img_moedas.get_rect(center=(hb.centerx - self.camera.offset.x, hb.centery - self.camera.offset.y))
+            canvas.blit(self.moedas.img_moedas, img_rect)
+        # desenha moedas coletadas
+        canvas.blit(self.moedas.img_moedas, (10, 50))
+        # Cria o texto da contagem de moedas
+        texto_moedas = f"{self.moedas.qnt_moedas_coletadas}"
+        render_moedas = self.fonte_moedas.render(texto_moedas, True, (224, 158, 1))  # Amarelo
+        canvas.blit(render_moedas, (43, 56))
+        
+
         
         # Desenha o jogador
         for sprite in self.all_sprites:
-            canvas.blit(sprite.image, (self.player.rect.x - self.camera.offset.x, self.player.rect.y - self.camera.offset.y))
+            if not self.player.direita:
+                img_flipada = pygame.transform.flip(sprite.image,True, False)
+                canvas.blit(img_flipada, (self.player.rect.x - self.camera.offset.x, self.player.rect.y - self.camera.offset.y))
+            else:
+                canvas.blit(sprite.image, (self.player.rect.x - self.camera.offset.x, self.player.rect.y - self.camera.offset.y))
         
         # Desenha os tiros
         for tiro in self.grupo_tiros:
@@ -113,6 +144,16 @@ class TelaJogo:
         
         # Captura teclas pressionadas
         keys_pressed = pygame.key.get_pressed()
+
+        if self.player.hitbox.y >= 900:
+            return 'sair'
+        
+        if self.player.hitbox.x >= 7150:
+            self.player.hitbox.x = 7149
+
+        if self.player.hitbox.x <= 11:
+            self.player.hitbox.x = 12
+
         
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -151,5 +192,13 @@ class TelaJogo:
         
         # Atualiza os tiros
         self.grupo_tiros.update(delta_t, self.altura, self.largura)
+
+        # --- verifica colisão com moedas (usa coordenadas do mundo) ---
+        index = self.player.hitbox.collidelist(self.moedas.hitboxes)
+        if index != -1:
+            # coleta a moeda
+            self.moedas.coletar_por_indice(index)
+            # opcional: tocar som, aumentar pontuação...
+            # pygame.mixer.Sound('som_moeda.wav').play()
 
         return "jogo"

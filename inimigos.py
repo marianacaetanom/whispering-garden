@@ -1,5 +1,5 @@
 import pygame
-from spritesheet import SpriteSheet
+from spritesheet import *
 
 class Inimigo(pygame.sprite.Sprite):
     def __init__(self, x, y, w=48, h=48):
@@ -69,12 +69,22 @@ class Mariposa(Inimigo):
         super().__init__(x, y, w, h)
 
         # Carrega sprite sheet
-        sprite_sheet_imagem = pygame.image.load("img/mariposa_spritesheet.png").convert_alpha()
-        self.sprite_sheet = SpriteSheet(sprite_sheet_imagem)
+        spritesheet_imagem = pygame.image.load("img/mariposa_spritesheet.png").convert_alpha()
+        spritesheet = load_spritesheet(spritesheet_imagem, 1, 6)
+        self.sprite_sheet = {
+            Mariposa.parado: spritesheet[1: 2]
+        }
 
-        # Cria frame
-        self.image = self.sprite_sheet.obter_imagem(1, 48, 48, 1)
-        self.rect = self.image.get_rect(center=(x, y))
+        # Define estado atual (que define qual animação deve ser mostrada)
+        self.state = Mariposa.parado
+        # Define animação atual
+        self.animation = self.animations[self.state]
+        # Inicializa o primeiro quadro da animação
+        self.frame = 0
+        self.image = self.animation[self.frame]
+        # Detalhes sobre o posicionamento.
+        self.rect = self.image.get_rect()
+
 
         self.rect.x = x
         self.rect.y = y
@@ -102,12 +112,21 @@ class Caracol(Inimigo):
         super().__init__(x, y, w, h)
 
         # Carrega sprite sheet
-        sprite_sheet_imagem = pygame.image.load("img/caracol_spritesheet.png").convert_alpha()
-        self.sprite_sheet = SpriteSheet(sprite_sheet_imagem)
+        spritesheet_imagem = pygame.image.load("img/caracol_spritesheet.png").convert_alpha()
+        spritesheet = load_spritesheet(spritesheet_imagem, 1, 6)
+        self.sprite_sheet = {
+            Caracol.parado: spritesheet[2: 4]
+        }
 
-        # Cria frame
-        self.image = self.sprite_sheet.obter_imagem(1, 48, 48, 1)
-        self.rect = self.image.get_rect(center=(x, y))
+        # Define estado atual (que define qual animação deve ser mostrada)
+        self.state = Caracol.parado
+        # Define animação atual
+        self.animation = self.animations[self.state]
+        # Inicializa o primeiro quadro da animação
+        self.frame = 0
+        self.image = self.animation[self.frame]
+        # Detalhes sobre o posicionamento.
+        self.rect = self.image.get_rect()
 
 
         self.rect.x = x
@@ -133,13 +152,21 @@ class Sapo(Inimigo):
         super().__init__(x, y, w, h)
 
         # Carrega sprite sheet
-        sprite_sheet_imagem = pygame.image.load("img/sapo_spritesheet.png").convert_alpha()
-        self.sprite_sheet = SpriteSheet(sprite_sheet_imagem)
+        spritesheet_imagem = pygame.image.load("img/sapo_spritesheet.png").convert_alpha()
+        spritesheet = load_spritesheet(spritesheet_imagem, 1, 6)
+        self.sprite_sheet = {
+            Sapo.parado: spritesheet[4: 6]
+        }
 
-        # Cria frame
-        self.image = self.sprite_sheet.obter_imagem(1, 48, 48, 1)
-        self.rect = self.image.get_rect(center=(x, y))
-
+        # Define estado atual (que define qual animação deve ser mostrada)
+        self.state = Sapo.parado
+        # Define animação atual
+        self.animation = self.animations[self.state]
+        # Inicializa o primeiro quadro da animação
+        self.frame = 0
+        self.image = self.animation[self.frame]
+        # Detalhes sobre o posicionamento.
+        self.rect = self.image.get_rect()
         self.rect.x = x
         self.rect.y = y
 
