@@ -19,6 +19,10 @@ class TelaJogo:
         self.tile_w = self.tmx_data.tilewidth
         self.tile_h = self.tmx_data.tileheight
         
+        # Calcula o tamanho total do mapa
+        self.largura_mapa = self.tmx_data.width * self.tile_w
+        self.altura_mapa = self.tmx_data.height * self.tile_h
+        
         # Inicializa a lista de plataformas
         self.plataformas = []
 
@@ -28,7 +32,6 @@ class TelaJogo:
         # Música
         pygame.mixer.music.load('musicas_pygame/tela_jogo.mp3')
         pygame.mixer.music.play(-1)
-
 
         # Variável para o ajuste de velocidade sprite do player
         clock = pygame.time.Clock()
@@ -45,9 +48,8 @@ class TelaJogo:
         self.all_sprites = pygame.sprite.Group()
         self.all_sprites.add(self.player)
         
-
-        # Cria a câmera passando o player e as dimensões da janela
-        self.camera = Camera(self.player, self.largura, self.altura)
+        # Cria a câmera passando o player, dimensões da janela E do mapa
+        self.camera = Camera(self.player, self.largura, self.altura, self.largura_mapa, self.altura_mapa)
         
         # Grupos de sprites
         self.grupo_tiros = pygame.sprite.Group()
@@ -117,6 +119,15 @@ class TelaJogo:
         
         # Captura teclas pressionadas
         keys_pressed = pygame.key.get_pressed()
+
+        if self.player.hitbox.y >= 900:
+            return 'sair'
+        
+        if self.player.hitbox.x >= 7150:
+            self.player.hitbox.x = 7149
+
+        if self.player.hitbox.x <= 11:
+            self.player.hitbox.x = 12
         
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
