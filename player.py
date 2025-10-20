@@ -1,6 +1,7 @@
 import pygame
 from spritesheet import *
 from tela_jogo import *
+from objetos import *
 
 
 
@@ -18,7 +19,7 @@ class Player(pygame.sprite.Sprite):
         self.vida = 3
 
         self.largura_player = 600
-        self.altura_player = 80
+        self.altura_player = 100
 
         # Aumenta o tamanho do spritesheet para ficar mais fácil de ver
         player_sheet = pygame.transform.scale(player_sheet, (self.largura_player, self.altura_player))
@@ -53,6 +54,9 @@ class Player(pygame.sprite.Sprite):
         self.rect.centerx = 1440 / 2
         self.rect.centery = 800 / 2
         self.hitbox.center = self.rect.center
+
+        # moedas
+        self.moeda = Moeda()
 
         # Guarda o tick da primeira imagem
         self.last_update = pygame.time.get_ticks()
@@ -159,6 +163,11 @@ class Player(pygame.sprite.Sprite):
         
         # Atualiza animação
         self.atualizar_animacao()
+
+        # Verifica colisão com moedas
+        index = self.hitbox.collidelist(self.moeda.hitboxes)
+        if index != -1:
+            self.moeda.coletar_por_indice(index)
 
 
     def atualizar_animacao(self):

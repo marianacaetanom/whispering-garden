@@ -6,6 +6,7 @@ from player import Player
 from os import path
 import jogo
 from inimigos import *
+from objetos import *
 
 class TelaJogo:
     def __init__(self, window):
@@ -55,9 +56,18 @@ class TelaJogo:
         
         # Grupos de sprites
         self.grupo_tiros = pygame.sprite.Group()
+
+        # moedas
+        self.moedas = Moeda()
+
+        # fonte para escritos
+        self.fonte_moedas = pygame.font.Font(None, 30)
         
         # Clock para delta time
         self.clock = pygame.time.Clock()
+
+        #moedas
+
 
 
     def carregar_colisoes(self):
@@ -93,6 +103,19 @@ class TelaJogo:
         for bloco in self.plataformas:
             if hasattr(bloco, 'image') and bloco.image:
                 canvas.blit(bloco.image, (bloco.rect.x - self.camera.offset.x, bloco.rect.y - self.camera.offset.y))
+
+        # desenha as moedas
+        for hb in self.moedas.hitboxes:
+            img_rect = self.moedas.img_moedas.get_rect(center=(hb.centerx - self.camera.offset.x, hb.centery - self.camera.offset.y))
+            canvas.blit(self.moedas.img_moedas, img_rect)
+        # desenha moedas coletadas
+        canvas.blit(self.moedas.img_moedas, (10, 50))
+        # Cria o texto da contagem de moedas
+        texto_moedas = f"{self.moedas.qnt_moedas_coletadas}"
+        render_moedas = self.fonte_moedas.render(texto_moedas, True, (224, 158, 1))  # Amarelo
+        canvas.blit(render_moedas, (43, 56))
+        
+
         
         # Desenha o jogador
         for sprite in self.all_sprites:
@@ -130,6 +153,7 @@ class TelaJogo:
 
         if self.player.hitbox.x <= 11:
             self.player.hitbox.x = 12
+
         
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -168,5 +192,13 @@ class TelaJogo:
         
         # Atualiza os tiros
         self.grupo_tiros.update(delta_t, self.altura, self.largura)
+
+        # --- verifica colisão com moedas (usa coordenadas do mundo) ---
+        index = self.player.hitbox.collidelist(self.moedas.hitboxes)
+        if index != -1:
+            # coleta a moeda
+            self.moedas.coletar_por_indice(index)
+            # opcional: tocar som, aumentar pontuação...
+            # pygame.mixer.Sound('som_moeda.wav').play()
 
         return "jogo"
