@@ -44,10 +44,15 @@ class Player(pygame.sprite.Sprite):
         self.image = self.animation[self.frame]
         # Detalhes sobre o posicionamento.
         self.rect = self.image.get_rect()
+
+        # Cria hitbox menor para colisão (ajuste os valores conforme necessário)
+        self.hitbox = pygame.Rect(0, 0, self.rect.width * 0.3, self.rect.height * 0.8)
+        self.hitbox.center = self.rect.center
         
         # Centraliza na tela.
         self.rect.centerx = 1440 / 2
         self.rect.centery = 800 / 2
+        self.hitbox.center = self.rect.center
 
         # Guarda o tick da primeira imagem
         self.last_update = pygame.time.get_ticks()
@@ -81,23 +86,23 @@ class Player(pygame.sprite.Sprite):
 
     def colisao_horizontal(self, plataformas):
         for bloco in plataformas:
-            if self.rect.colliderect(bloco.rect):
+            if self.hitbox.colliderect(bloco.rect):
                 if self.vel_x > 0:  # Movendo para direita
-                    self.rect.right = bloco.rect.left
+                    self.hitbox.right = bloco.rect.left
                 if self.vel_x < 0:  # Movendo para esquerda
-                    self.rect.left = bloco.rect.right
+                    self.hitbox.left = bloco.rect.right
 
     def colisao_vertical(self, plataformas):
         self.no_chao = False
         for bloco in plataformas:
-            if self.rect.colliderect(bloco.rect):
+            if self.hitbox.colliderect(bloco.rect):
                 if self.vel_y > 0:  # Caindo
-                    self.rect.bottom = bloco.rect.top
+                    self.hitbox.bottom = bloco.rect.top
                     self.vel_y = 0
                     self.no_chao = True
                     self.pulando = False
                 elif self.vel_y < 0:  # Pulando
-                    self.rect.top = bloco.rect.bottom
+                    self.hitbox.top = bloco.rect.bottom
                     self.vel_y = 0
 
     def atirar(self, grupo_tiros):
@@ -142,21 +147,22 @@ class Player(pygame.sprite.Sprite):
 
         # Movimento horizontal
         if self.vel_x != 0:
-            self.rect.x += self.vel_x
+            self.hitbox.x += self.vel_x  # Move a hitbox
             self.colisao_horizontal(plataformas)
+            self.rect.centerx = self.hitbox.centerx  # Sincroniza rect com hitbox
 
         # Movimento vertical
         if self.vel_y != 0:
-            self.rect.y += self.vel_y
+            self.hitbox.y += self.vel_y  # Move a hitbox
             self.colisao_vertical(plataformas)
+            self.rect.centery = self.hitbox.centery  # Sincroniza rect com hitbox
         
-
         # Atualiza animação
         self.atualizar_animacao()
 
 
     def atualizar_animacao(self):
-       # Verifica o tick atual.
+        # Verifica o tick atual.
         now = pygame.time.get_ticks()
 
         # Verifica quantos ticks se passaram desde a ultima mudança de frame.
@@ -176,13 +182,18 @@ class Player(pygame.sprite.Sprite):
             if self.frame >= len(self.animation):
                 self.frame = 0
             
-            # Armazena a posição do centro da imagem
-            center = self.rect.center
+            # Salva as posições antigas antes de atualizar
+            hitbox_center = self.hitbox.center
+            
             # Atualiza imagem atual
             self.image = self.animation[self.frame]
-            # Atualiza os detalhes de posicionamento
+            
+            # Atualiza o rect baseado na nova imagem
             self.rect = self.image.get_rect()
-            self.rect.center = center
+            
+            # Reposiciona rect e hitbox mantendo a hitbox no mesmo lugar
+            self.hitbox.center = hitbox_center
+            self.rect.center = self.hitbox.center
 
 class TiroPoder(pygame.sprite.Sprite):
     def __init__(self, x, y, direita):

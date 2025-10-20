@@ -92,7 +92,11 @@ class TelaJogo:
         
         # Desenha o jogador
         for sprite in self.all_sprites:
-            canvas.blit(sprite.image, (self.player.rect.x - self.camera.offset.x, self.player.rect.y - self.camera.offset.y))
+            if not self.player.direita:
+                img_flipada = pygame.transform.flip(sprite.image,True, False)
+                canvas.blit(img_flipada, (self.player.rect.x - self.camera.offset.x, self.player.rect.y - self.camera.offset.y))
+            else:
+                canvas.blit(sprite.image, (self.player.rect.x - self.camera.offset.x, self.player.rect.y - self.camera.offset.y))
         
         # Desenha os tiros
         for tiro in self.grupo_tiros:
