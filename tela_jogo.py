@@ -60,6 +60,10 @@ class TelaJogo:
         # moedas
         self.moedas = Moeda()
 
+        # vidas
+        self.vidas = pygame.image.load('img/coracao.png')
+        self.vidas = pygame.transform.scale(self.vidas, (30, 30))
+
         # fonte para escritos
         self.fonte_moedas = pygame.font.Font(None, 30)
         
@@ -114,6 +118,14 @@ class TelaJogo:
         texto_moedas = f"{self.moedas.qnt_moedas_coletadas}"
         render_moedas = self.fonte_moedas.render(texto_moedas, True, (224, 158, 1))  # Amarelo
         canvas.blit(render_moedas, (43, 56))
+
+        # desenha as vidas
+        i = 10
+        j = 0
+        while j < self.player.vida:
+            canvas.blit(self.vidas, (i, 10))
+            i += 30
+            j += 1
         
 
         
