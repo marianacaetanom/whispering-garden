@@ -2,7 +2,7 @@ import pygame
 
 vetor = pygame.math.Vector2
 
-class Camera:
+class Camera: #refencia https://youtu.be/XmSv2V69Y7A?si=vd3xk9CGbFfp98oy (com modificações feitas pela Judite) 
     def __init__(self, player, largura_janela, altura_janela):
         self.player = player
         self.offset = vetor(0, 0)
