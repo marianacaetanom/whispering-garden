@@ -6,6 +6,7 @@ class TelaInicial:
 
         # Música
         pygame.mixer.music.load('sons_pygame/tela_inicial.mp3')
+        pygame.mixer.music.set_volume(0.4)
         pygame.mixer.music.play(-1)
 
     def desenhar(self):

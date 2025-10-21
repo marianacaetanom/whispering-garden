@@ -34,6 +34,7 @@ class TelaJogo:
 
         # Música
         pygame.mixer.music.load('sons_pygame/tela_jogo.mp3')
+        pygame.mixer.music.set_volume(0.3)
         pygame.mixer.music.play(-1)
 
         # Estabelece a pasta que contem as figuras e sons.
@@ -252,6 +253,12 @@ class TelaJogo:
         # Atualiza os tiros
         self.grupo_tiros.update(delta_t, self.altura, self.largura)
 
+        for tiro in list(self.grupo_tiros): 
+            for bloco in self.plataformas:
+                if tiro.rect.colliderect(bloco.rect):
+                    tiro.kill()
+                    break
+
         # Verifica colisão entre tiros e inimigos
         for tiro in self.grupo_tiros:
             for inimigo in self.inimigos:
@@ -260,12 +267,16 @@ class TelaJogo:
                     tiro.kill()
                     break
 
-        # Verifica colisão entre player e inimigos
+        # Verifica colisão entre jogador e inimigos 
         for inimigo in self.inimigos:
             if inimigo.vivo and self.player.hitbox.colliderect(inimigo.hitbox):
-                self.player.vida -= 1
-                if self.player.vida <= 0:
-                    return 'sair'
+                levou_dano = self.player.tomar_dano(1)
+                if levou_dano:
+                    som_dano = pygame.mixer.Sound('sons_pygame/dano.mp3')
+                    som_dano.set_volume(0.5)
+                    som_dano.play()
+                    if self.player.vida <= 0:
+                        return 'sair'
 
         # Verifica colisão com moedas
         index = self.player.hitbox.collidelist(self.moedas.hitboxes)

@@ -64,3 +64,7 @@ class Moeda:
         if 0 <= index < len(self.hitboxes):
             self.hitboxes.pop(index)
             self.qnt_moedas_coletadas += 1
+
+            som_moeda = pygame.mixer.Sound('sons_pygame/moeda.mp3')
+            som_moeda.set_volume(0.2)
+            som_moeda.play()
