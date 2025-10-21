@@ -1,5 +1,5 @@
 import pygame
-from spritesheet import *
+from spritesheet import load_spritesheet
 
 class Inimigo(pygame.sprite.Sprite):
     def __init__(self, x, y, w=26, h=26):  
@@ -13,8 +13,12 @@ class Inimigo(pygame.sprite.Sprite):
         self.gravidade = 0.5
         self.vel_final = 8  
         self.no_chao = False
-        self.hp = 1
+        self.hp = 2
         self.vivo = True
+        
+        # Tamanho desejado dos sprites
+        self.sprite_w = w
+        self.sprite_h = h
 
         # Sistema de animação igual ao player
         self.animations = {}
@@ -67,7 +71,6 @@ class Inimigo(pygame.sprite.Sprite):
         return False
 
     def atualizar_animacao(self):
-        # Método IDÊNTICO ao do player
         now = pygame.time.get_ticks()
         elapsed_ticks = now - self.last_update
         
@@ -79,15 +82,15 @@ class Inimigo(pygame.sprite.Sprite):
                 self.frame = 0
             
             if self.animation:
-                # Salva as posições antigas antes de atualizar 
                 hitbox_center = self.hitbox.center
                 
-                self.image = self.animation[self.frame]
+                # Escala a imagem para o tamanho definido
+                self.image = pygame.transform.scale(
+                    self.animation[self.frame], 
+                    (self.sprite_w, self.sprite_h)
+                )
                 
-                # Atualiza o rect baseado na nova imagem 
                 self.rect = self.image.get_rect()
-                
-                # Reposiciona rect e hitbox mantendo a hitbox no mesmo lugar 
                 self.hitbox.center = hitbox_center
                 self.rect.center = self.hitbox.center
 
@@ -113,33 +116,28 @@ class Inimigo(pygame.sprite.Sprite):
         self.atualizar_animacao()
 
 class Mariposa(Inimigo):
-    def __init__(self, x, y, w=26, h=26):  
+    def __init__(self, x, y, w=80, h=80):
         super().__init__(x, y, w, h)
 
-        # Carrega sprite sheet
+        # Carrega sprite sheet usando a função load_spritesheet
         spritesheet_imagem = pygame.image.load("img/spritesheet_inimigos.png").convert_alpha()
+        spritesheet = load_spritesheet(spritesheet_imagem, 1, 6)
         
-        # Recorta os sprites da mariposa (1 e 2)
-        sprite1 = pygame.Surface((150, 130), pygame.SRCALPHA)
-        sprite1.blit(spritesheet_imagem, (0, 0), (0, 0, 150, 130))
-        
-        sprite2 = pygame.Surface((150, 130), pygame.SRCALPHA)
-        sprite2.blit(spritesheet_imagem, (0, 0), (150, 0, 150, 130))
-
+        # Mariposa usa os sprites 0 e 1 (primeira linha)
         self.animations = {
-            0: [sprite1, sprite2]
+            0: spritesheet[0: 2]
         }
 
         self.state = 0
         self.animation = self.animations[self.state]
         self.frame = 0
-        self.image = self.animation[self.frame]
         
-        self.image = pygame.transform.scale(self.image, (w, h))
+        # Primeira imagem escalada
+        self.image = pygame.transform.scale(self.animation[self.frame], (w, h))
         self.rect = self.image.get_rect()
         self.rect.x = x
         self.rect.y = y
-        self.hitbox = pygame.Rect(x + 7, y + 5, w - 14, h - 10)  # Hitbox ajustada
+        self.hitbox = pygame.Rect(x + 4, y + 3, w - 8, h - 6)
 
         self.vel_y = 1
         self.direcao = 1
@@ -160,33 +158,27 @@ class Mariposa(Inimigo):
         super().update(player, plataformas)
 
 class Caracol(Inimigo):
-    def __init__(self, x, y, w=26, h=26):  
+    def __init__(self, x, y, w=50, h=50):
         super().__init__(x, y, w, h)
 
-        # Carrega sprite sheet
+        # Carrega sprite sheet usando a função load_spritesheet
         spritesheet_imagem = pygame.image.load("img/spritesheet_inimigos.png").convert_alpha()
+        spritesheet = load_spritesheet(spritesheet_imagem, 1, 6)
         
-        # Recorta os sprites do caracol (5 e 6)
-        sprite5 = pygame.Surface((150, 130), pygame.SRCALPHA)
-        sprite5.blit(spritesheet_imagem, (0, 0), (150, 130, 150, 130))
-        
-        sprite6 = pygame.Surface((150, 130), pygame.SRCALPHA)
-        sprite6.blit(spritesheet_imagem, (0, 0), (300, 130, 150, 130))
-
+        # Caracol usa os sprites 4 e 5 (segunda linha, posições 1 e 2)
         self.animations = {
-            0: [sprite5, sprite6]
+            0: spritesheet[4: 6]
         }
 
         self.state = 0
         self.animation = self.animations[self.state]
         self.frame = 0
-        self.image = self.animation[self.frame]
         
-        self.image = pygame.transform.scale(self.image, (w, h))
+        self.image = pygame.transform.scale(self.animation[self.frame], (w, h))
         self.rect = self.image.get_rect()
         self.rect.x = x
         self.rect.y = y
-        self.hitbox = pygame.Rect(x + 6, y + 4, w - 12, h - 8)
+        self.hitbox = pygame.Rect(x + 4, y + 3, w - 8, h - 6)
 
         self.vel_x = 0.8
         self.direcao = 1
@@ -204,34 +196,28 @@ class Caracol(Inimigo):
         super().update(player, plataformas)
 
 class Sapo(Inimigo):
-    def __init__(self, x, y, w=26, h=26): 
+    def __init__(self, x, y, w=70, h=70):
         super().__init__(x, y, w, h)
 
-        # Carrega sprite sheet
+        # Carrega sprite sheet usando a função load_spritesheet
         spritesheet_imagem = pygame.image.load("img/spritesheet_inimigos.png").convert_alpha()
+        spritesheet = load_spritesheet(spritesheet_imagem, 1, 6)
         
-        # Recorta os sprites do sapo (3 e 4)
-        sprite3 = pygame.Surface((150, 130), pygame.SRCALPHA)
-        sprite3.blit(spritesheet_imagem, (0, 0), (300, 0, 150, 130))
-        
-        sprite4 = pygame.Surface((150, 130), pygame.SRCALPHA)
-        sprite4.blit(spritesheet_imagem, (0, 0), (0, 130, 150, 130))
-
+        # Sapo usa os sprites 2 e 3 (sprite 2 da primeira linha e sprite 0 da segunda linha)
         self.animations = {
-            0: [sprite3, sprite4]
+            0: spritesheet[2:4]
         }
 
         self.state = 0
         self.animation = self.animations[self.state]
         self.frame = 0
-        self.image = self.animation[self.frame]
         
-        # Redimensiona para 26x26
-        self.image = pygame.transform.scale(self.image, (w, h))
+        self.image = pygame.transform.scale(self.animation[self.frame], (w, h))
         self.rect = self.image.get_rect()
         self.rect.x = x
         self.rect.y = y
-        self.hitbox = pygame.Rect(x + 6, y + 4, w - 12, h - 8)
+        # Hitbox proporcional ao tamanho
+        self.hitbox = pygame.Rect(x + 3, y + 2, w - 6, h - 4)
 
         self.vel_x = 1.5
         self.vel_y = 0

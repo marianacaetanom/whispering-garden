@@ -37,11 +37,11 @@ class TelaNome:
                             self.nome += event.unicode
 
             # --- desenha a tela ---
-            self.window.fill((20, 20, 30))
+            self.window.fill((0, 0, 0))
             texto_titulo = self.fonte.render("Digite seu nome:", True, (255, 255, 255))
             # cursor piscante simples
             cursor = "|" if (pygame.time.get_ticks() // 500) % 2 == 0 else ""
-            texto_nome = self.fonte.render(self.nome + cursor, True, (255, 255, 0))
+            texto_nome = self.fonte.render(self.nome + cursor, True, (255, 255, 255))
 
             # centraliza titulo e input (ou posicione como quiser)
             self.window.blit(texto_titulo, (self.largura*0.5 - texto_titulo.get_width()/2, 200))

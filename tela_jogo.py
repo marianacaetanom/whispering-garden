@@ -33,7 +33,7 @@ class TelaJogo:
         self.carregar_colisoes()
 
         # Música
-        pygame.mixer.music.load('musicas_pygame/tela_jogo.mp3')
+        pygame.mixer.music.load('sons_pygame/tela_jogo.mp3')
         pygame.mixer.music.play(-1)
 
         # Estabelece a pasta que contem as figuras e sons.
@@ -51,6 +51,30 @@ class TelaJogo:
         self.grupo_tiros = pygame.sprite.Group()
 
         # Carrega inimigos
+        self.pos_mariposa = [
+            [82, 18],
+            [142, 14],
+            [181, 23],
+            [249, 24],
+            [130, 20]
+        ]
+        self.pos_caracol = [
+            [88, 20],
+            [198, 21],
+            [225, 29],
+            [256, 22],
+            [275, 29],
+            [134, 16],
+            [120, 20]
+        ]
+        self.pos_sapo = [
+            [107, 29],
+            [158, 29],
+            [193, 29],
+            [55, 25],
+            [198, 21],
+            [259, 22]
+        ]
         self.inimigos = self.carregar_inimigos()
         
         # Cria a câmera passando o player, dimensões da janela E do mapa
@@ -72,20 +96,20 @@ class TelaJogo:
     def carregar_inimigos(self):
         inimigos_lista = []
         
-        # Sapo na posição 58 * 24, 6 * 24
-        sapo = Sapo(55 * 24, 26 * 24)
-        inimigos_lista.append(sapo)
-        self.all_sprites.add(sapo)
+        for pos in self.pos_caracol:
+            caracol = Caracol(pos[0] * 24, pos[1] * 24)
+            inimigos_lista.append(caracol)
+            self.all_sprites.add(caracol)
+
+        for pos in self.pos_mariposa:
+            mariposa = Mariposa(pos[0] * 24, pos[1] * 24)
+            inimigos_lista.append(mariposa)
+            self.all_sprites.add(mariposa)
         
-        # Mariposa na posição 136 * 24, 26 * 24
-        mariposa = Mariposa(136 * 24, 26 * 24)
-        inimigos_lista.append(mariposa)
-        self.all_sprites.add(mariposa)
-        
-        # Caracol na posição 135 * 24, 28 * 24
-        caracol = Caracol(135 * 24, 28 * 24)
-        inimigos_lista.append(caracol)
-        self.all_sprites.add(caracol)
+        for pos in self.pos_sapo:
+            sapo = Sapo(pos[0] * 24, pos[1] * 24)
+            inimigos_lista.append(sapo)
+            self.all_sprites.add(sapo)
         
         return inimigos_lista
 
