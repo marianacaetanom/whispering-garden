@@ -94,6 +94,10 @@ class Player(pygame.sprite.Sprite):
             self.no_chao = False
             self.pulando = True
 
+            som_pulo = pygame.mixer.Sound('sons_pygame/pulo.mp3')
+            som_pulo.set_volume(0.6) 
+            som_pulo.play()
+
     def colisao_horizontal(self, plataformas):
         for bloco in plataformas:
             if self.hitbox.colliderect(bloco.rect):
@@ -128,6 +132,10 @@ class Player(pygame.sprite.Sprite):
                 tiro = TiroPoder(self.rect.left, self.rect.centery, self.direita)
             
             grupo_tiros.add(tiro)
+
+            som_tiro = pygame.mixer.Sound('sons_pygame/tiro.mp3')
+            som_tiro.set_volume(0.15)
+            som_tiro.play()
 
     def tomar_dano(self, quantidade=1):
         # Dá dano se não estiver invencível

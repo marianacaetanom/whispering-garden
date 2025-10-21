@@ -34,6 +34,10 @@ class Inimigo(pygame.sprite.Sprite):
 
         self.hp -= quantidade
         if self.hp <= 0:
+            som_explosao = pygame.mixer.Sound('sons_pygame/explosao.mp3')
+            som_explosao.set_volume(0.5)
+            som_explosao.play()
+
             self.vivo = False
             self.kill()
 

@@ -34,6 +34,7 @@ class TelaJogo:
 
         # Música
         pygame.mixer.music.load('sons_pygame/tela_jogo.mp3')
+        pygame.mixer.music.set_volume(0.3)
         pygame.mixer.music.play(-1)
 
         # Estabelece a pasta que contem as figuras e sons.
@@ -265,7 +266,9 @@ class TelaJogo:
             if inimigo.vivo and self.player.hitbox.colliderect(inimigo.hitbox):
                 levou_dano = self.player.tomar_dano(1)
                 if levou_dano:
-                    pygame.mixer.Sound('sons_pygame/dano.mp3').play()
+                    som_dano = pygame.mixer.Sound('sons_pygame/dano.mp3')
+                    som_dano.set_volume(0.5)
+                    som_dano.play()
                     if self.player.vida <= 0:
                         return 'sair'
 

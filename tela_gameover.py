@@ -6,6 +6,7 @@ class TelaGameOver:
 
         # Música
         pygame.mixer.music.load('sons_pygame/game_over.mp3')
+        pygame.mixer.music.set_volume(0.4)
         pygame.mixer.music.play(0)
 
     def desenhar(self):
