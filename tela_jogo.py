@@ -253,6 +253,12 @@ class TelaJogo:
         # Atualiza os tiros
         self.grupo_tiros.update(delta_t, self.altura, self.largura)
 
+        for tiro in list(self.grupo_tiros): 
+            for bloco in self.plataformas:
+                if tiro.rect.colliderect(bloco.rect):
+                    tiro.kill()
+                    break
+
         # Verifica colisão entre tiros e inimigos
         for tiro in self.grupo_tiros:
             for inimigo in self.inimigos:
