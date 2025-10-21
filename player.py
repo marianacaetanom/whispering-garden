@@ -77,6 +77,12 @@ class Player(pygame.sprite.Sprite):
         self.ultimo_tiro = 0
         self.cooldown_tiro = 500 
 
+        # Invencibilidade após dano
+        self.invencivel = False
+        self.duracao_invencivel = 2000
+        self.tempo_ultimo_dano = 0
+
+
     def gravidade_queda(self):
         self.vel_y += self.gravidade
         if self.vel_y > 20:
@@ -122,6 +128,27 @@ class Player(pygame.sprite.Sprite):
                 tiro = TiroPoder(self.rect.left, self.rect.centery, self.direita)
             
             grupo_tiros.add(tiro)
+
+    def tomar_dano(self, quantidade=1):
+        # Dá dano se não estiver invencível
+        agora = pygame.time.get_ticks()
+        if self.invencivel:
+            return False
+
+        # Aplica o dano
+        self.vida -= quantidade
+
+        # Ativa invencibilidade
+        self.invencivel = True
+        self.tempo_ultimo_dano = agora
+        return True
+    
+    def atualizar_invencibilidade(self):
+        # Desativa invencibilidade quando o tempo passa
+        if self.invencivel:
+            agora = pygame.time.get_ticks()
+            if agora - self.tempo_ultimo_dano >= self.duracao_invencivel:
+                self.invencivel = False
 
     def draw(self, surface):
         super().draw()
@@ -169,6 +196,8 @@ class Player(pygame.sprite.Sprite):
         if index != -1:
             self.moeda.coletar_por_indice(index)
 
+        # Atualiza o estado de invencibilidade
+        self.atualizar_invencibilidade()
 
     def atualizar_animacao(self):
         # Verifica o tick atual.

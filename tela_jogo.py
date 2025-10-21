@@ -260,12 +260,14 @@ class TelaJogo:
                     tiro.kill()
                     break
 
-        # Verifica colisão entre player e inimigos
+        # Verifica colisão entre jogador e inimigos 
         for inimigo in self.inimigos:
             if inimigo.vivo and self.player.hitbox.colliderect(inimigo.hitbox):
-                self.player.vida -= 1
-                if self.player.vida <= 0:
-                    return 'sair'
+                levou_dano = self.player.tomar_dano(1)
+                if levou_dano:
+                    pygame.mixer.Sound('sons_pygame/dano.mp3').play()
+                    if self.player.vida <= 0:
+                        return 'sair'
 
         # Verifica colisão com moedas
         index = self.player.hitbox.collidelist(self.moedas.hitboxes)
