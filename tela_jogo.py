@@ -84,6 +84,9 @@ class TelaJogo:
         # moedas
         self.moedas = Moeda()
 
+        # espinhos
+        self.espinhos = Espinho()
+
         # vidas
         self.vidas = pygame.image.load('img/coracao.png')
         self.vidas = pygame.transform.scale(self.vidas, (30, 30))
@@ -177,6 +180,13 @@ class TelaJogo:
                 else:
                     canvas.blit(inimigo.image, (inimigo.rect.x - self.camera.offset.x, inimigo.rect.y - self.camera.offset.y))
         
+
+        # desenha os espinhos
+        for hb in self.espinhos.hitboxes:
+            img_rect = self.espinhos.img.get_rect(center=(hb.centerx - self.camera.offset.x, hb.centery - self.camera.offset.y))
+            canvas.blit(self.espinhos.img, img_rect)
+
+
         # Desenha o jogador
         if not self.player.direita:
             img_flipada = pygame.transform.flip(self.player.image, True, False)
@@ -277,6 +287,17 @@ class TelaJogo:
                     som_dano.play()
                     if self.player.vida <= 0:
                         return 'sair'
+                    
+        # verifica colisão com espinhos
+        index_espinho = self.player.hitbox.collidelist(self.espinhos.hitboxes)
+        if index_espinho != -1:
+            levou_dano = self.player.tomar_dano(1)
+            if levou_dano:
+                som_dano = pygame.mixer.Sound('sons_pygame/dano.mp3')
+                som_dano.set_volume(0.5)
+                som_dano.play()
+                if self.player.vida <= 0:
+                    return 'sair'
 
         # Verifica colisão com moedas
         index = self.player.hitbox.collidelist(self.moedas.hitboxes)

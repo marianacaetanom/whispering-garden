@@ -2,18 +2,38 @@ import pygame
 from player import *
 
 class Espinho():
-    def __init__(self,canvas):
-        self.img = pygame.transform.scale(pygame.image.load('img/espinho.png'), (10, 10))
-        self.x = 0
-        self.y = 0
-        self.player = Player()
+    def __init__(self):
+        self.img = pygame.transform.scale(pygame.image.load('img/espinho.png'), (24, 24))
+        
+        self.pos_espinhos = [
+            [238, 29],
+            [239, 29],
+            [240, 29],
+            [241, 29],
+            [107, 23],
+            [148, 22]
+        ]
+
+        # lista de rects dos espinhos (hitboxes)
+        self.hitboxes = []
+        w, h = self.img.get_size()
+        for pos in self.pos_espinhos:
+            # Multiplica por 24 para converter coordenadas de tile para pixels
+            x = pos[0] * 24
+            y = pos[1] * 24
+            # cria rect com topleft em pos
+            rect = pygame.Rect(x, y, w, h)
+            # hitbox do mesmo tamanho da imagem
+            hitbox = pygame.Rect(rect.x, rect.y, int(w * 1), int(h * 1))
+            # centraliza a hitbox no rect da imagem (opcional)
+            hitbox.center = rect.center
+            self.hitboxes.append(hitbox)
 
     def desenha(self, canvas):
-        canvas.blit(self.img, (self.x, self.y))
-
-    def colisao(self, pos_player_x, pos_player_y):
-        if pos_player_x == self.x and pos_player_y == self.y:
-            self.player.vida -= 1
+        # Desenha cada espinho usando suas hitboxes
+        for hb in self.hitboxes:
+            img_rect = self.img.get_rect(center=hb.center)
+            canvas.blit(self.img, img_rect)
         
 
 class Moeda:
