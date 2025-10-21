@@ -33,11 +33,8 @@ class TelaJogo:
         self.carregar_colisoes()
 
         # Música
-        pygame.mixer.music.load('musicas_pygame/tela_jogo.mp3')
+        pygame.mixer.music.load('sons_pygame/tela_jogo.mp3')
         pygame.mixer.music.play(-1)
-
-        # Variável para o ajuste de velocidade sprite do player
-        clock = pygame.time.Clock()
 
         # Estabelece a pasta que contem as figuras e sons.
         img_dir = path.join(path.dirname(__file__), 'img')
@@ -47,15 +44,41 @@ class TelaJogo:
 
         # Cria Sprite do jogador
         self.player = Player(self.player_sheet)
-        # Cria um grupo de todos os sprites e adiciona o jogador.
+        
+        # Cria grupos de sprites
         self.all_sprites = pygame.sprite.Group()
         self.all_sprites.add(self.player)
+        self.grupo_tiros = pygame.sprite.Group()
+
+        # Carrega inimigos
+        self.pos_mariposa = [
+            [82, 18],
+            [142, 14],
+            [181, 23],
+            [249, 24],
+            [130, 20]
+        ]
+        self.pos_caracol = [
+            [88, 20],
+            [198, 21],
+            [225, 29],
+            [256, 22],
+            [275, 29],
+            [134, 16],
+            [120, 20]
+        ]
+        self.pos_sapo = [
+            [107, 29],
+            [158, 29],
+            [193, 29],
+            [55, 25],
+            [198, 21],
+            [259, 22]
+        ]
+        self.inimigos = self.carregar_inimigos()
         
         # Cria a câmera passando o player, dimensões da janela E do mapa
         self.camera = Camera(self.player, self.largura, self.altura, self.largura_mapa, self.altura_mapa)
-        
-        # Grupos de sprites
-        self.grupo_tiros = pygame.sprite.Group()
 
         # moedas
         self.moedas = Moeda()
@@ -70,11 +93,27 @@ class TelaJogo:
         # Clock para delta time
         self.clock = pygame.time.Clock()
 
-        #moedas
+    def carregar_inimigos(self):
+        inimigos_lista = []
+        
+        for pos in self.pos_caracol:
+            caracol = Caracol(pos[0] * 24, pos[1] * 24)
+            inimigos_lista.append(caracol)
+            self.all_sprites.add(caracol)
 
+        for pos in self.pos_mariposa:
+            mariposa = Mariposa(pos[0] * 24, pos[1] * 24)
+            inimigos_lista.append(mariposa)
+            self.all_sprites.add(mariposa)
+        
+        for pos in self.pos_sapo:
+            sapo = Sapo(pos[0] * 24, pos[1] * 24)
+            inimigos_lista.append(sapo)
+            self.all_sprites.add(sapo)
+        
+        return inimigos_lista
 
-
-    def carregar_colisoes(self):
+    def carregar_colisoes(self): # Feito com Deepseek
         for layer in self.tmx_data.visible_layers:
             # Verifica se a camada tem a propriedade "solid"
             props_layer = getattr(layer, "properties", {})
@@ -112,6 +151,7 @@ class TelaJogo:
         for hb in self.moedas.hitboxes:
             img_rect = self.moedas.img_moedas.get_rect(center=(hb.centerx - self.camera.offset.x, hb.centery - self.camera.offset.y))
             canvas.blit(self.moedas.img_moedas, img_rect)
+        
         # desenha moedas coletadas
         canvas.blit(self.moedas.img_moedas, (10, 50))
         # Cria o texto da contagem de moedas
@@ -127,15 +167,21 @@ class TelaJogo:
             i += 30
             j += 1
         
-
+        # desenha os inimigos
+        for inimigo in self.inimigos:
+            if inimigo.vivo:
+                if hasattr(inimigo, 'direcao') and inimigo.direcao == -1:
+                    img_flipada = pygame.transform.flip(inimigo.image, True, False)
+                    canvas.blit(img_flipada, (inimigo.rect.x - self.camera.offset.x, inimigo.rect.y - self.camera.offset.y))
+                else:
+                    canvas.blit(inimigo.image, (inimigo.rect.x - self.camera.offset.x, inimigo.rect.y - self.camera.offset.y))
         
         # Desenha o jogador
-        for sprite in self.all_sprites:
-            if not self.player.direita:
-                img_flipada = pygame.transform.flip(sprite.image,True, False)
-                canvas.blit(img_flipada, (self.player.rect.x - self.camera.offset.x, self.player.rect.y - self.camera.offset.y))
-            else:
-                canvas.blit(sprite.image, (self.player.rect.x - self.camera.offset.x, self.player.rect.y - self.camera.offset.y))
+        if not self.player.direita:
+            img_flipada = pygame.transform.flip(self.player.image, True, False)
+            canvas.blit(img_flipada, (self.player.rect.x - self.camera.offset.x, self.player.rect.y - self.camera.offset.y))
+        else:
+            canvas.blit(self.player.image, (self.player.rect.x - self.camera.offset.x, self.player.rect.y - self.camera.offset.y))
         
         # Desenha os tiros
         for tiro in self.grupo_tiros:
@@ -179,7 +225,6 @@ class TelaJogo:
             if (event.type == pygame.KEYUP and event.key == pygame.K_LEFT) or (event.type == pygame.KEYUP and event.key == pygame.K_a):
                 self.player.state = self.player.parado
 
-
             if (event.type == pygame.KEYDOWN and event.key == pygame.K_RIGHT) or (event.type == pygame.KEYDOWN and event.key == pygame.K_d):
                 self.player.state = self.player.andando
             if (event.type == pygame.KEYUP and event.key == pygame.K_RIGHT) or (event.type == pygame.KEYUP and event.key == pygame.K_d):
@@ -191,26 +236,40 @@ class TelaJogo:
             if (event.type == pygame.KEYUP and event.key == pygame.K_UP) or (event.type == pygame.KEYUP and event.key == pygame.K_w):
                 self.player.state = self.player.pulando
 
-
             if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
                 self.player.state = self.player.atacando
             if event.type == pygame.KEYUP and event.key == pygame.K_SPACE:
                 self.player.state = self.player.parado
 
-                
-
         # Atualiza o jogador
         self.player.update(keys_pressed, self.plataformas, self.grupo_tiros)
+        
+        # Atualiza os inimigos
+        for inimigo in self.inimigos:
+            if inimigo.vivo:
+                inimigo.update(self.player, self.plataformas)
         
         # Atualiza os tiros
         self.grupo_tiros.update(delta_t, self.altura, self.largura)
 
-        # --- verifica colisão com moedas (usa coordenadas do mundo) ---
+        # Verifica colisão entre tiros e inimigos
+        for tiro in self.grupo_tiros:
+            for inimigo in self.inimigos:
+                if inimigo.vivo and tiro.rect.colliderect(inimigo.hitbox):
+                    inimigo.tomar_dano(1)
+                    tiro.kill()
+                    break
+
+        # Verifica colisão entre player e inimigos
+        for inimigo in self.inimigos:
+            if inimigo.vivo and self.player.hitbox.colliderect(inimigo.hitbox):
+                self.player.vida -= 1
+                if self.player.vida <= 0:
+                    return 'sair'
+
+        # Verifica colisão com moedas
         index = self.player.hitbox.collidelist(self.moedas.hitboxes)
         if index != -1:
-            # coleta a moeda
             self.moedas.coletar_por_indice(index)
-            # opcional: tocar som, aumentar pontuação...
-            # pygame.mixer.Sound('som_moeda.wav').play()
 
         return "jogo"
