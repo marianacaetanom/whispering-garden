@@ -97,6 +97,25 @@ class TelaJogo:
         # Clock para delta time
         self.clock = pygame.time.Clock()
 
+        #Sistema de pontuação
+        self.pontos = 0
+        self.tempo_inicio = pygame.time.get_ticks()
+        self.pontos_por_moeda = 10
+        self.pontos_por_inimigo = 50
+    
+    def calcular_pontuacao_final(self):
+        """Calcula a pontuação final do jogador"""
+        tempo_jogado = (pygame.time.get_ticks() - self.tempo_inicio) // 1000  # em segundos
+        bonus_tempo = max(0, 300 - tempo_jogado) * 2  # Bonus por completar rápido
+        
+        pontuacao_final = (
+            self.pontos + 
+            bonus_tempo + 
+            (self.moedas.qnt_moedas_coletadas * self.pontos_por_moeda)
+        )
+        
+        return pontuacao_final, tempo_jogado
+
     def carregar_inimigos(self):
         inimigos_lista = []
         
@@ -275,6 +294,8 @@ class TelaJogo:
                 if inimigo.vivo and tiro.rect.colliderect(inimigo.hitbox):
                     inimigo.tomar_dano(1)
                     tiro.kill()
+                    #Adiciona pontos ao matar inimigo
+                    self.pontos += self.pontos_por_inimigo
                     break
 
         # Verifica colisão entre jogador e inimigos 
@@ -303,5 +324,7 @@ class TelaJogo:
         index = self.player.hitbox.collidelist(self.moedas.hitboxes)
         if index != -1:
             self.moedas.coletar_por_indice(index)
+            # adiciona pontuação ao coletar moedas
+            self.pontos += self.pontos_por_moeda
 
         return "jogo"
