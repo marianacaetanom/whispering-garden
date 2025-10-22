@@ -7,18 +7,23 @@ from os import path
 import jogo
 from inimigos import *
 from objetos import *
+from config_fases import CONFIG_FASES
 
 class TelaJogo:
-    def __init__(self, window):
+    def __init__(self, window, fase_numero=1):
         self.window = window
         self.largura, self.altura = 1440, 800
-
+        self.fase_numero = fase_numero
+        
+        # Carrega configuração da fase atual
+        self.config_fase = CONFIG_FASES[fase_numero]
+        
         # Carrega a imagem do fundo
-        img_fundo = pygame.image.load('img/cenario_verao_extendido.png').convert()
+        img_fundo = pygame.image.load(self.config_fase['fundo']).convert()
         self.fundo = pygame.transform.scale(img_fundo, (7200, 816))
 
-        # Carrega o mapa inicial
-        self.tmx_data = pytmx.util_pygame.load_pygame("mapas/fase1_mapa.tmx")
+        # Carrega o mapa da fase atual
+        self.tmx_data = pytmx.util_pygame.load_pygame(self.config_fase['mapa'])
         self.tile_w = self.tmx_data.tilewidth
         self.tile_h = self.tmx_data.tileheight
         
@@ -51,40 +56,19 @@ class TelaJogo:
         self.all_sprites.add(self.player)
         self.grupo_tiros = pygame.sprite.Group()
 
-        # Carrega inimigos
-        self.pos_mariposa = [
-            [82, 18],
-            [142, 14],
-            [181, 23],
-            [249, 24],
-            [130, 20],
-            [215, 25]
-        ]
-        self.pos_caracol = [
-            [88, 20],
-            [198, 21],
-            [225, 29],
-            [256, 22],
-            [275, 29],
-            [134, 16],
-            [120, 20]
-        ]
-        self.pos_sapo = [
-            [133, 29],
-            [158, 29],
-            [179, 29],
-            [71, 29]
-        ]
+        # Carrega inimigos da fase atual
         self.inimigos = self.carregar_inimigos()
         
         # Cria a câmera passando o player, dimensões da janela E do mapa
         self.camera = Camera(self.player, self.largura, self.altura, self.largura_mapa, self.altura_mapa)
 
-        # moedas
-        self.moedas = Moeda()
+        # MOEDAS - por fase
+        posicoes_moedas = self.config_fase.get('moedas', [])
+        self.moedas = Moeda(posicoes_moedas)
 
-        # espinhos
-        self.espinhos = Espinho()
+        # ESPINHOS - por fase  
+        posicoes_espinhos = self.config_fase.get('espinhos', [])
+        self.espinhos = Espinho(posicoes_espinhos)
 
         # vidas
         self.vidas = pygame.image.load('img/coracao.png')
@@ -96,67 +80,50 @@ class TelaJogo:
         # Clock para delta time
         self.clock = pygame.time.Clock()
 
-        #Sistema de pontuação
-        self.pontos = 0
-        self.tempo_inicio = pygame.time.get_ticks()
-        self.pontos_por_moeda = 10
-        self.pontos_por_inimigo = 50
-    
-    def calcular_pontuacao_final(self):
-        """Calcula a pontuação final do jogador"""
-        tempo_jogado = (pygame.time.get_ticks() - self.tempo_inicio) // 1000  # em segundos
-        bonus_tempo = max(0, 300 - tempo_jogado) * 2  # Bonus por completar rápido
-        
-        pontuacao_final = (
-            self.pontos + 
-            bonus_tempo + 
-            (self.moedas.qnt_moedas_coletadas * self.pontos_por_moeda)
-        )
-        
-        return pontuacao_final, tempo_jogado
-        # Porta encantada
+        # PORTA PRINCIPAL
         self.porta_img_fechada = pygame.image.load('img/porta_encantada.png').convert_alpha()
         self.porta_img_aberta = pygame.image.load('img/porta_encantada_aberta.png').convert_alpha()
 
-        # Posição da porta (fim do mapa)
-        self.porta_pos_x = 284 * 24  
-        self.porta_pos_y = 24 * 24  
-        self.porta_largura = 5 * 24 
-        self.porta_altura = 6 * 24 
+        # Porta PRINCIPAL (sempre no final, mesma posição)
+        self.porta_principal_pos_x = 284 * 24  # Tile 26 em x
+        self.porta_principal_pos_y = 24 * 24  # Tile 24 em y  
+        self.porta_principal_largura = 4 * 24  # 4 tiles de largura (26-29)
+        self.porta_principal_altura = 6 * 24   # 6 tiles de altura (24-29)
 
-        # Hitbox da porta
-        self.porta_hitbox = pygame.Rect(
-            self.porta_pos_x, 
-            self.porta_pos_y, 
-            self.porta_largura, 
-            self.porta_altura
+        # Hitbox da porta principal
+        self.porta_principal_hitbox = pygame.Rect(
+            self.porta_principal_pos_x, 
+            self.porta_principal_pos_y, 
+            self.porta_principal_largura, 
+            self.porta_principal_altura
         )
 
-        # Distância para abrir a porta
+        # Distância para abrir a porta principal
         self.distancia_abertura = 8 * 24
         self.som_vitoria_fase = 0
 
     def carregar_inimigos(self):
         inimigos_lista = []
+        config_inimigos = self.config_fase['inimigos']
         
-        for pos in self.pos_caracol:
+        for pos in config_inimigos.get('caracol', []):
             caracol = Caracol(pos[0] * 24, pos[1] * 24)
             inimigos_lista.append(caracol)
             self.all_sprites.add(caracol)
 
-        for pos in self.pos_mariposa:
+        for pos in config_inimigos.get('mariposa', []):
             mariposa = Mariposa(pos[0] * 24, pos[1] * 24)
             inimigos_lista.append(mariposa)
             self.all_sprites.add(mariposa)
         
-        for pos in self.pos_sapo:
+        for pos in config_inimigos.get('sapo', []):
             sapo = Sapo(pos[0] * 24, pos[1] * 24)
             inimigos_lista.append(sapo)
             self.all_sprites.add(sapo)
         
         return inimigos_lista
 
-    def carregar_colisoes(self): # Feito com Deepseek
+    def carregar_colisoes(self):
         for layer in self.tmx_data.visible_layers:
             # Verifica se a camada tem a propriedade "solid"
             props_layer = getattr(layer, "properties", {})
@@ -172,7 +139,6 @@ class TelaJogo:
                         "rect": rect, 
                         "image": tile_image
                     }))
-    
 
     def desenhar(self):
         # Cria uma superfície menor (área visível)
@@ -184,7 +150,6 @@ class TelaJogo:
         # Desenha o fundo com offset da câmera
         canvas.blit(self.fundo, (0 - self.camera.offset.x, 0 - self.camera.offset.y))
 
-        
         # desenha os tiles de colisao
         for bloco in self.plataformas:
             if hasattr(bloco, 'image') and bloco.image:
@@ -218,32 +183,30 @@ class TelaJogo:
                     canvas.blit(img_flipada, (inimigo.rect.x - self.camera.offset.x, inimigo.rect.y - self.camera.offset.y))
                 else:
                     canvas.blit(inimigo.image, (inimigo.rect.x - self.camera.offset.x, inimigo.rect.y - self.camera.offset.y))
-        
 
         # desenha os espinhos
         for hb in self.espinhos.hitboxes:
             img_rect = self.espinhos.img.get_rect(center=(hb.centerx - self.camera.offset.x, hb.centery - self.camera.offset.y))
             canvas.blit(self.espinhos.img, img_rect)
 
-        # Desenha a porta encantada
-        distancia_player_porta = abs(self.player.hitbox.centerx - self.porta_hitbox.centerx)
+        # Desenha a PORTA PRINCIPAL (pode abrir/fechar)
+        distancia_player_porta = abs(self.player.hitbox.centerx - self.porta_principal_hitbox.centerx)
 
         if distancia_player_porta <= self.distancia_abertura:
-            # Porta aberta
+            # Porta principal ABERTA
             img_rect = self.porta_img_aberta.get_rect()
-            img_rect.midbottom = (self.porta_hitbox.centerx - self.camera.offset.x, self.porta_hitbox.bottom - self.camera.offset.y)
+            img_rect.midbottom = (self.porta_principal_hitbox.centerx - self.camera.offset.x, self.porta_principal_hitbox.bottom - self.camera.offset.y)
             canvas.blit(self.porta_img_aberta, img_rect)
 
             self.som_vitoria_fase += 1
-
             if self.som_vitoria_fase == 1:
                 som_vitoria_fase = pygame.mixer.Sound('sons_pygame/vitoria_fase.mp3')
                 som_vitoria_fase.set_volume(0.4)
                 som_vitoria_fase.play(0)
         else:
-            # Porta fechada 
+            # Porta principal FECHADA
             img_rect = self.porta_img_fechada.get_rect()
-            img_rect.midbottom = (self.porta_hitbox.centerx - self.camera.offset.x, self.porta_hitbox.bottom - self.camera.offset.y)
+            img_rect.midbottom = (self.porta_principal_hitbox.centerx - self.camera.offset.x, self.porta_principal_hitbox.bottom - self.camera.offset.y)
             canvas.blit(self.porta_img_fechada, img_rect)
 
         # Desenha o jogador
@@ -274,7 +237,7 @@ class TelaJogo:
         keys_pressed = pygame.key.get_pressed()
 
         if self.player.hitbox.y >= 900:
-            return 'sair'
+            return 'gameover'
         
         if self.player.hitbox.x >= 7150:
             self.player.hitbox.x = 7149
@@ -334,8 +297,6 @@ class TelaJogo:
                 if inimigo.vivo and tiro.rect.colliderect(inimigo.hitbox):
                     inimigo.tomar_dano(1)
                     tiro.kill()
-                    #Adiciona pontos ao matar inimigo
-                    self.pontos += self.pontos_por_inimigo
                     break
 
         # Verifica colisão entre jogador e inimigos 
@@ -347,7 +308,7 @@ class TelaJogo:
                     som_dano.set_volume(0.5)
                     som_dano.play()
                     if self.player.vida <= 0:
-                        return 'sair'
+                        return 'gameover'
                     
         # verifica colisão com espinhos
         index_espinho = self.player.hitbox.collidelist(self.espinhos.hitboxes)
@@ -358,18 +319,20 @@ class TelaJogo:
                 som_dano.set_volume(0.5)
                 som_dano.play()
                 if self.player.vida <= 0:
-                    return 'sair'
+                    return 'gameover'
 
         # Verifica colisão com moedas
         index = self.player.hitbox.collidelist(self.moedas.hitboxes)
         if index != -1:
             self.moedas.coletar_por_indice(index)
-            # adiciona pontuação ao coletar moedas
-            self.pontos += self.pontos_por_moeda
 
-        # if self.player.hitbox.colliderect(self.porta_hitbox):
-            # LEMBRAR: Implementar a lógica para mudar de fase
-            # return proxima_fase
-
+        # Verifica colisão com a PORTA PRINCIPAL
+        if self.player.hitbox.colliderect(self.porta_principal_hitbox):
+            if self.fase_numero < len(CONFIG_FASES):
+                # Avança para próxima fase
+                return f"fase_{self.fase_numero + 1}"
+            else:
+                # Última fase completada
+                return "vitoria"
 
         return "jogo"

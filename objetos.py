@@ -2,22 +2,19 @@ import pygame
 from player import *
 
 class Espinho():
-    def __init__(self):
+    def __init__(self, posicoes_espinhos=None):
         self.img = pygame.transform.scale(pygame.image.load('img/espinho.png'), (24, 24))
         
-        self.pos_espinhos = [
-            [238, 29],
-            [239, 29],
-            [240, 29],
-            [241, 29],
-            [107, 23],
-            [148, 22]
-        ]
+        # Se não forem passadas posições, usa as padrão da fase 1
+        if posicoes_espinhos is None:
+            posicoes_espinhos = [
+                [238, 29], [239, 29], [240, 29], [241, 29], [107, 23], [148, 22]
+            ]
 
         # lista de rects dos espinhos (hitboxes)
         self.hitboxes = []
         w, h = self.img.get_size()
-        for pos in self.pos_espinhos:
+        for pos in posicoes_espinhos:
             # Multiplica por 24 para converter coordenadas de tile para pixels
             x = pos[0] * 24
             y = pos[1] * 24
@@ -37,35 +34,29 @@ class Espinho():
         
 
 class Moeda:
-    def __init__(self):
+    def __init__(self, posicoes_moedas=None):
         self.img_moedas = pygame.image.load('img/moeda.png').convert_alpha()
-        self.img_moedas = pygame.transform.scale(self.img_moedas, (30,30))
+        self.img_moedas = pygame.transform.scale(self.img_moedas, (30, 30))
 
         self.qnt_moedas_coletadas = 0
 
-        self.pos_moedas = [
-            (46 *24, 25 *24),
-            (62 *24, 21 *24),
-            (74 *24, 14 *24),
-            (82 *24, 23 *24),
-            (111 *24, 19 *24),
-            (116 *24, 24 *24),
-            (134 *24, 24 *24),
-            (143 *24, 19 *24),
-            (174 *24, 19 *24),
-            (195 *24, 18 *24),
-            (217 *24, 24 *24),
-            (240 *24, 19 *24),
-            (260 *24, 23 *24),
-            (271 *24, 15 *24)
-        ]
+        # Se não forem passadas posições, usa as padrão da fase 1
+        if posicoes_moedas is None:
+            posicoes_moedas = [
+                [46, 25], [62, 21], [74, 14], [82, 23], [111, 19],
+                [116, 24], [134, 24], [143, 19], [174, 19], [195, 18],
+                [217, 24], [240, 19], [260, 23], [271, 15]
+            ]
 
         # lista de rects das moedas (hitboxes)
         self.hitboxes = []
         w, h = self.img_moedas.get_size()
-        for pos in self.pos_moedas:
+        for pos in posicoes_moedas:
+            # Converte coordenadas de tile para pixels
+            x = pos[0] * 24
+            y = pos[1] * 24
             # cria rect com topleft em pos
-            rect = pygame.Rect(pos[0], pos[1], w, h)
+            rect = pygame.Rect(x, y, w, h)
             # se quiser deixar hitbox menor que a imagem:
             hitbox = pygame.Rect(rect.x, rect.y, int(w * 0.9), int(h * 0.9))
             # centraliza a hitbox no rect da imagem (opcional)
