@@ -117,6 +117,7 @@ class TelaJogo:
 
         # Distância para abrir a porta
         self.distancia_abertura = 8 * 24
+        self.som_vitoria_fase = 0
 
     def carregar_inimigos(self):
         inimigos_lista = []
@@ -213,14 +214,19 @@ class TelaJogo:
         if distancia_player_porta <= self.distancia_abertura:
             # Porta aberta
             img_rect = self.porta_img_aberta.get_rect()
-            img_rect.midbottom = (self.porta_hitbox.centerx - self.camera.offset.x, 
-                                self.porta_hitbox.bottom - self.camera.offset.y)
+            img_rect.midbottom = (self.porta_hitbox.centerx - self.camera.offset.x, self.porta_hitbox.bottom - self.camera.offset.y)
             canvas.blit(self.porta_img_aberta, img_rect)
+
+            self.som_vitoria_fase += 1
+
+            if self.som_vitoria_fase == 1:
+                som_vitoria_fase = pygame.mixer.Sound('sons_pygame/vitoria_fase.mp3')
+                som_vitoria_fase.set_volume(0.4)
+                som_vitoria_fase.play(0)
         else:
             # Porta fechada 
             img_rect = self.porta_img_fechada.get_rect()
-            img_rect.midbottom = (self.porta_hitbox.centerx - self.camera.offset.x, 
-                                self.porta_hitbox.bottom - self.camera.offset.y)
+            img_rect.midbottom = (self.porta_hitbox.centerx - self.camera.offset.x, self.porta_hitbox.bottom - self.camera.offset.y)
             canvas.blit(self.porta_img_fechada, img_rect)
 
         # Desenha o jogador
