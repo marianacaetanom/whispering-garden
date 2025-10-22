@@ -73,6 +73,27 @@ class Inimigo(pygame.sprite.Sprite):
                     self.vel_y = 0
                 return True
         return False
+    
+    def tem_chao_a_frente(self, plataformas, distancia_y=4, distancia_x_extra=2):  # Feito com Deepseek
+
+        # se não tem direcao (exemplo: mariposa), assume que existe chão
+        if not hasattr(self, 'direcao'):
+            return True
+
+        if self.direcao >= 0:
+            probe_x = self.hitbox.right + distancia_x_extra
+        else:
+            probe_x = self.hitbox.left - distancia_x_extra
+
+        probe_y = self.hitbox.bottom + distancia_y
+
+        # pequeno rect para checar colisão com tiles de chão
+        probe_rect = pygame.Rect(probe_x - 1, probe_y - 1, 2, 2)
+
+        for bloco in plataformas:
+            if bloco.rect.colliderect(probe_rect):
+                return True
+        return False
 
     def atualizar_animacao(self):
         now = pygame.time.get_ticks()
@@ -160,6 +181,7 @@ class Mariposa(Inimigo):
     def update(self, player, plataformas):
         self.movimentacao()
         super().update(player, plataformas)
+        
 
 class Caracol(Inimigo):
     def __init__(self, x, y, w=50, h=50):
@@ -184,11 +206,16 @@ class Caracol(Inimigo):
         self.rect.y = y
         self.hitbox = pygame.Rect(x + 4, y + 3, w - 8, h - 6)
 
-        self.vel_x = 0.8
+        self.vel_x = 0.6
         self.direcao = 1
         self.limite_passo = 0
 
-    def movimentacao(self):
+    def movimentacao(self, plataformas):
+        # Se não houver chão à frente, inverte direção 
+        if not self.tem_chao_a_frente(plataformas):
+            self.direcao *= -1
+            self.limite_passo = 0
+
         self.vel_x = 0.8 * self.direcao
         self.limite_passo += 1
         if self.limite_passo >= 120:
@@ -196,7 +223,8 @@ class Caracol(Inimigo):
             self.limite_passo = 0
     
     def update(self, player, plataformas):
-        self.movimentacao()
+        # passa plataformas para movimentacao para checar beirada
+        self.movimentacao(plataformas)
         super().update(player, plataformas)
 
 class Sapo(Inimigo):
@@ -229,7 +257,7 @@ class Sapo(Inimigo):
         self.limite_passo = 0
         self.pulando = False
         self.gravidade = 0.5
-        self.forca_pulo = -8
+        self.forca_pulo = -9
 
     def movimentacao(self):
         self.vel_x = 1.5 * self.direcao

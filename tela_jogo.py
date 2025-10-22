@@ -57,7 +57,8 @@ class TelaJogo:
             [142, 14],
             [181, 23],
             [249, 24],
-            [130, 20]
+            [130, 20],
+            [215, 25]
         ]
         self.pos_caracol = [
             [88, 20],
@@ -69,12 +70,10 @@ class TelaJogo:
             [120, 20]
         ]
         self.pos_sapo = [
-            [107, 29],
+            [133, 29],
             [158, 29],
-            [193, 29],
-            [55, 25],
-            [198, 21],
-            [259, 22]
+            [179, 29],
+            [71, 29]
         ]
         self.inimigos = self.carregar_inimigos()
         
@@ -115,6 +114,27 @@ class TelaJogo:
         )
         
         return pontuacao_final, tempo_jogado
+        # Porta encantada
+        self.porta_img_fechada = pygame.image.load('img/porta_encantada.png').convert_alpha()
+        self.porta_img_aberta = pygame.image.load('img/porta_encantada_aberta.png').convert_alpha()
+
+        # Posição da porta (fim do mapa)
+        self.porta_pos_x = 284 * 24  
+        self.porta_pos_y = 24 * 24  
+        self.porta_largura = 5 * 24 
+        self.porta_altura = 6 * 24 
+
+        # Hitbox da porta
+        self.porta_hitbox = pygame.Rect(
+            self.porta_pos_x, 
+            self.porta_pos_y, 
+            self.porta_largura, 
+            self.porta_altura
+        )
+
+        # Distância para abrir a porta
+        self.distancia_abertura = 8 * 24
+        self.som_vitoria_fase = 0
 
     def carregar_inimigos(self):
         inimigos_lista = []
@@ -205,6 +225,26 @@ class TelaJogo:
             img_rect = self.espinhos.img.get_rect(center=(hb.centerx - self.camera.offset.x, hb.centery - self.camera.offset.y))
             canvas.blit(self.espinhos.img, img_rect)
 
+        # Desenha a porta encantada
+        distancia_player_porta = abs(self.player.hitbox.centerx - self.porta_hitbox.centerx)
+
+        if distancia_player_porta <= self.distancia_abertura:
+            # Porta aberta
+            img_rect = self.porta_img_aberta.get_rect()
+            img_rect.midbottom = (self.porta_hitbox.centerx - self.camera.offset.x, self.porta_hitbox.bottom - self.camera.offset.y)
+            canvas.blit(self.porta_img_aberta, img_rect)
+
+            self.som_vitoria_fase += 1
+
+            if self.som_vitoria_fase == 1:
+                som_vitoria_fase = pygame.mixer.Sound('sons_pygame/vitoria_fase.mp3')
+                som_vitoria_fase.set_volume(0.4)
+                som_vitoria_fase.play(0)
+        else:
+            # Porta fechada 
+            img_rect = self.porta_img_fechada.get_rect()
+            img_rect.midbottom = (self.porta_hitbox.centerx - self.camera.offset.x, self.porta_hitbox.bottom - self.camera.offset.y)
+            canvas.blit(self.porta_img_fechada, img_rect)
 
         # Desenha o jogador
         if not self.player.direita:
@@ -326,5 +366,10 @@ class TelaJogo:
             self.moedas.coletar_por_indice(index)
             # adiciona pontuação ao coletar moedas
             self.pontos += self.pontos_por_moeda
+
+        # if self.player.hitbox.colliderect(self.porta_hitbox):
+            # LEMBRAR: Implementar a lógica para mudar de fase
+            # return proxima_fase
+
 
         return "jogo"

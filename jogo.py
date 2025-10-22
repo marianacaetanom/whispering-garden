@@ -23,6 +23,7 @@ class Jogo:
         self.gerenciador_pontuacao = GerenciadorPontuacao()
         self.tela_ranking = TelaRanking(self.window, self.gerenciador_pontuacao)
 
+   
     def rodar(self):
         rodando = True
         
