@@ -97,6 +97,27 @@ class TelaJogo:
         # Clock para delta time
         self.clock = pygame.time.Clock()
 
+        # Porta encantada
+        self.porta_img_fechada = pygame.image.load('img/porta_encantada.png').convert_alpha()
+        self.porta_img_aberta = pygame.image.load('img/porta_encantada_aberta.png').convert_alpha()
+
+        # Posição da porta (fim do mapa)
+        self.porta_pos_x = 284 * 24  
+        self.porta_pos_y = 24 * 24  
+        self.porta_largura = 5 * 24 
+        self.porta_altura = 6 * 24 
+
+        # Hitbox da porta
+        self.porta_hitbox = pygame.Rect(
+            self.porta_pos_x, 
+            self.porta_pos_y, 
+            self.porta_largura, 
+            self.porta_altura
+        )
+
+        # Distância para abrir a porta
+        self.distancia_abertura = 8 * 24
+
     def carregar_inimigos(self):
         inimigos_lista = []
         
@@ -186,6 +207,21 @@ class TelaJogo:
             img_rect = self.espinhos.img.get_rect(center=(hb.centerx - self.camera.offset.x, hb.centery - self.camera.offset.y))
             canvas.blit(self.espinhos.img, img_rect)
 
+        # Desenha a porta encantada
+        distancia_player_porta = abs(self.player.hitbox.centerx - self.porta_hitbox.centerx)
+
+        if distancia_player_porta <= self.distancia_abertura:
+            # Porta aberta
+            img_rect = self.porta_img_aberta.get_rect()
+            img_rect.midbottom = (self.porta_hitbox.centerx - self.camera.offset.x, 
+                                self.porta_hitbox.bottom - self.camera.offset.y)
+            canvas.blit(self.porta_img_aberta, img_rect)
+        else:
+            # Porta fechada 
+            img_rect = self.porta_img_fechada.get_rect()
+            img_rect.midbottom = (self.porta_hitbox.centerx - self.camera.offset.x, 
+                                self.porta_hitbox.bottom - self.camera.offset.y)
+            canvas.blit(self.porta_img_fechada, img_rect)
 
         # Desenha o jogador
         if not self.player.direita:
@@ -303,5 +339,10 @@ class TelaJogo:
         index = self.player.hitbox.collidelist(self.moedas.hitboxes)
         if index != -1:
             self.moedas.coletar_por_indice(index)
+
+        # if self.player.hitbox.colliderect(self.porta_hitbox):
+            # LEMBRAR: Implementar a lógica para mudar de fase
+            # return proxima_fase
+
 
         return "jogo"
