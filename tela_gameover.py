@@ -13,13 +13,14 @@ class TelaGameOver:
         pygame.display.update()
         
     def update(self):
-        for evento in pygame.event.get():
-            if evento.type == pygame.QUIT:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
                 return "sair"
-            if evento.type == pygame.KEYDOWN:
-                if evento.key == pygame.K_r:
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_r:  # R = Restart
+                    return "registro"
+                if event.key == pygame.K_p:  # P = Pontuações
+                    return "ranking"
+                if event.key == pygame.K_ESCAPE:
                     return "inicio"
-                if evento.key == pygame.K_ESCAPE:
-                    return "sair"
-                
         return "gameover"

@@ -3,6 +3,8 @@ from tela_inicial import *
 from tela_jogo import *
 from tela_gameover import *
 from tela_nome import *
+from gerenciador_pontuacao import *
+from tela_ranking import *
 
 class Jogo:
     def __init__(self):
@@ -16,6 +18,11 @@ class Jogo:
         self.tela_jogo = None
         self.tela_gameover = TelaGameOver(self.window)
         self.player_name = None
+
+        # Cria o gerenciador de pontuação
+        self.gerenciador_pontuacao = GerenciadorPontuacao()
+        self.tela_ranking = TelaRanking(self.window, self.gerenciador_pontuacao)
+
    
     def rodar(self):
         rodando = True
@@ -28,10 +35,7 @@ class Jogo:
             elif self.estado == "registro":
                 tela_registro = TelaNome(self.window, largura=self.largura, altura=self.altura)
                 nome_jogador = tela_registro.tela_nome()
-                print("Nome digitado:", nome_jogador)
-                # Salve o nome no objeto Jogo para usar depois
                 self.player_name = nome_jogador
-                # agora muda o estado para iniciar a fase
                 self.estado = "jogo"
                 
             elif self.estado == "jogo":
@@ -40,6 +44,20 @@ class Jogo:
 
                 self.tela_jogo.desenhar()
                 self.estado = self.tela_jogo.update()
+
+                # Quando o jogo terminar, salva a pontuação
+                if self.estado == "sair" or self.estado == "gameover":
+                    pontuacao_final, tempo_jogado = self.tela_jogo.calcular_pontuacao_final()
+                    
+                    # Salva a pontuação
+                    self.gerenciador_pontuacao.salvar_pontuacao(
+                        nome=self.player_name,
+                        pontos=pontuacao_final,
+                        moedas=self.tela_jogo.moedas.qnt_moedas_coletadas,
+                        tempo_jogo=tempo_jogado
+                    )
+                    
+                    print(f"Pontuação salva: {self.player_name} - {pontuacao_final} pontos")
                 
             elif self.estado == "gameover":
                 self.tela_gameover.desenhar()
@@ -47,6 +65,10 @@ class Jogo:
 
                 if self.estado == "inicio":
                     self.tela_jogo = None
+                
+            elif self.estado == 'ranking':
+                self.tela_ranking.desenhar()
+                self.estado = self.tela_ranking.update()
                 
             elif self.estado == "sair":
                 rodando = False
