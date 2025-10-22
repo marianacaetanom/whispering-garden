@@ -20,12 +20,17 @@ class Camera:
         self.MAP_H = altura_mapa
         
         # Constante para posicionar o player
-        self.CONST = vetor(-self.DISPLAY_W / 2 + player.largura_player / 2, -355)
+        self.CONST = vetor(
+    -self.DISPLAY_W / 2 + self.player.rect.width / 2,
+    -self.DISPLAY_H / 2 + self.player.rect.height / 2
+)
+
 
     def scroll(self):
         # Faz a camera seguir o jogador suavemente
-        self.offset_float.x += (self.player.rect.x - self.offset_float.x + self.CONST.x)
-        self.offset_float.y += (self.player.rect.y - self.offset_float.y + self.CONST.y)
+        self.offset_float.x += (self.player.hitbox.x - self.offset_float.x + self.CONST.x)
+        self.offset_float.y += (self.player.hitbox.y - self.offset_float.y + self.CONST.y)
+
         
         # Aplica limites para não mostrar fora do mapa
         # Limite horizontal
