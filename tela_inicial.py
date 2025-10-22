@@ -50,6 +50,10 @@ class TelaInicial:
             if evento.type == pygame.KEYDOWN:
                 if evento.key == pygame.K_SPACE:
                     return "jogo"
+                
+                if evento.key == pygame.K_r:
+                    return "ranking"
+            
                 if evento.key == pygame.K_ESCAPE:
                     return "sair"
             
