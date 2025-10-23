@@ -1,5 +1,19 @@
 [
     {
+        "nome": "Rafael_ofc",
+        "pontos": 4741,
+        "moedas": 69,
+        "tempo": 272,
+        "data": "23/10/2025 11:34:24"
+    },
+    {
+        "nome": "Rafael",
+        "pontos": 3572,
+        "moedas": 44,
+        "tempo": 194,
+        "data": "23/10/2025 11:25:33"
+    },
+    {
         "nome": "Thor eba",
         "pontos": 3536,
         "moedas": 36,
@@ -41,32 +55,4 @@
         "tempo": 113,
         "data": "22/10/2025 17:53:09"
     },
-    {
-        "nome": "judite",
-        "pontos": 2532,
-        "moedas": 8,
-        "tempo": 69,
-        "data": "23/10/2025 10:18:23"
-    },
-    {
-        "nome": "judite",
-        "pontos": 2341,
-        "moedas": 7,
-        "tempo": 207,
-        "data": "23/10/2025 10:20:41"
-    },
-    {
-        "nome": "",
-        "pontos": 2139,
-        "moedas": 7,
-        "tempo": 58,
-        "data": "22/10/2025 21:54:31"
-    },
-    {
-        "nome": "",
-        "pontos": 1715,
-        "moedas": 3,
-        "tempo": 40,
-        "data": "22/10/2025 21:55:18"
-    }
 ]
