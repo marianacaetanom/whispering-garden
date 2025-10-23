@@ -1,5 +1,24 @@
 [
     {
+        "nome": "Gabriel",
+        "pontos": 4505,
+        "moedas": 69,
+        "tempo": 190,
+        "data": "23/10/2025 11:30:48"
+    },
+    {
+        "nome": "Mariana",
+        "pontos": 4165,
+        "moedas": 47,
+        "tempo": 145,
+        "data": "23/10/2025 11:16:34"
+    },
+    {
+        "nome": "giovanni",
+        "pontos": 4035,
+        "moedas": 47,
+        "tempo": 185,
+        "data": "23/10/2025 11:37:13"
         "nome": "Rafael_ofc",
         "pontos": 4741,
         "moedas": 69,
@@ -19,6 +38,13 @@
         "moedas": 36,
         "tempo": 152,
         "data": "22/10/2025 21:48:27"
+    },
+    {
+        "nome": "Gabriel",
+        "pontos": 3370,
+        "moedas": 44,
+        "tempo": 245,
+        "data": "23/10/2025 11:27:18"
     },
     {
         "nome": "Thorzin mvp",
@@ -54,5 +80,6 @@
         "moedas": 15,
         "tempo": 113,
         "data": "22/10/2025 17:53:09"
+    }
     },
 ]
