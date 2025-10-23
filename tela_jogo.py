@@ -102,6 +102,11 @@ class TelaJogo:
         self.distancia_abertura = 8 * 24
         self.som_vitoria_fase = 0
 
+        # sistema de pontuacao
+        self.pontos = 0
+        self.pontos_por_moeda = 10
+        self.pontos_por_inimigo = 50
+
     def carregar_inimigos(self):
         inimigos_lista = []
         config_inimigos = self.config_fase['inimigos']
@@ -297,6 +302,8 @@ class TelaJogo:
                 if inimigo.vivo and tiro.rect.colliderect(inimigo.hitbox):
                     inimigo.tomar_dano(1)
                     tiro.kill()
+                    # Adiciona pontos ao matar inimigo
+                    self.pontos += self.pontos_por_inimigo
                     break
 
         # Verifica colisão entre jogador e inimigos 
@@ -325,6 +332,8 @@ class TelaJogo:
         index = self.player.hitbox.collidelist(self.moedas.hitboxes)
         if index != -1:
             self.moedas.coletar_por_indice(index)
+            # Adiciona pontos ao coletar moeda
+            self.pontos += self.pontos_por_moeda
 
         # Verifica colisão com a PORTA PRINCIPAL
         if self.player.hitbox.colliderect(self.porta_principal_hitbox):
