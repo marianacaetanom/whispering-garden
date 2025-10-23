@@ -125,13 +125,6 @@ class Jogo:
                         vitoria=True
                     )
                     
-                    self.gerenciador_pontuacao.salvar_pontuacao(
-                        nome=self.player_name,
-                        pontos=pontuacao_final,
-                        moedas=self.tela_jogo.moedas.qnt_moedas_coletadas,
-                        tempo_jogo=tempo_jogado
-                    )
-                    
                     self.estado = "vitoria"
                     
                 elif resultado == "sair":
@@ -150,6 +143,20 @@ class Jogo:
                     pontos=pontos_exibir,
                     moedas=moedas_exibir,
                     tempo_segundos=tempo_jogado
+                )
+
+                # SALVA A PONTUAÇÃO AQUI (apenas 1 vez)
+                pontuacao_final = self.calcular_pontuacao_final(
+                    pontos_exibir,
+                    moedas_exibir,
+                    tempo_jogado,
+                    vitoria=True
+                )
+                self.gerenciador_pontuacao.salvar_pontuacao(
+                    nome=self.player_name,
+                    pontos=pontuacao_final,
+                    moedas=moedas_exibir,
+                    tempo_jogo=tempo_jogado
                 )
 
                 # depois de fechar a tela de vitória, vai pro ranking
