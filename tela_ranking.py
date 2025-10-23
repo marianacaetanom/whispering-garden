@@ -12,7 +12,7 @@ class TelaRanking:
         self.window.fill((20, 20, 40))
         
         # Título
-        titulo = self.fonte_titulo.render("TOP 10 PONTUAÇÕES", True, (255, 215, 0))
+        titulo = self.fonte_titulo.render("TOP 10 PONTUAÇÕES", True, (0, 165, 36))
         self.window.blit(titulo, (self.largura//2 - titulo.get_width()//2, 50))
         
         # CORREÇÃO: Recarrega as pontuações do arquivo toda vez que desenha

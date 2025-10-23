@@ -14,6 +14,15 @@ class TelaNome:
         self.ativo = True
         self.max_len = max_len
 
+        self.imagem_fundo = pygame.image.load('img/tela_inicial.png')
+        largura, altura = window.get_size()
+        self.imagem_fundo = pygame.transform.scale(self.imagem_fundo, (largura, altura))
+
+        self.imagem_texto = pygame.image.load('img/texto_tela_nome.png')
+        self.imagem_texto = pygame.transform.scale(self.imagem_texto, (1500, 900))
+        # Centralizar o texto
+        self.texto_rect = self.imagem_texto.get_rect(center=(largura//2, altura//2))
+
     def tela_nome(self):
         """Roda a tela de input e retorna o nome digitado (string) ou None se o jogador fechou."""
         self.nome = ""
@@ -29,6 +38,8 @@ class TelaNome:
                     if event.key == pygame.K_RETURN:  # ENTER → confirma o nome
                         self.ativo = False
                         break
+                    if event.key == pygame.K_ESCAPE:
+                        exit()
                     elif event.key == pygame.K_BACKSPACE:
                         self.nome = self.nome[:-1]
                     else:
@@ -37,15 +48,15 @@ class TelaNome:
                             self.nome += event.unicode
 
             # --- desenha a tela ---
-            self.window.fill((0, 0, 0))
-            texto_titulo = self.fonte.render("Digite seu nome:", True, (255, 255, 255))
+            self.window.blit(self.imagem_fundo, (0, 0))
+            # Desenhar texto por cima
+            self.window.blit(self.imagem_texto, self.texto_rect)
             # cursor piscante simples
             cursor = "|" if (pygame.time.get_ticks() // 500) % 2 == 0 else ""
-            texto_nome = self.fonte.render(self.nome + cursor, True, (255, 255, 255))
+            texto_nome = self.fonte.render(self.nome + cursor, True, (0, 165, 36))
 
             # centraliza titulo e input (ou posicione como quiser)
-            self.window.blit(texto_titulo, (self.largura*0.5 - texto_titulo.get_width()/2, 200))
-            self.window.blit(texto_nome, (self.largura*0.5 - texto_nome.get_width()/2, 300))
+            self.window.blit(texto_nome, (self.largura*0.5 - texto_nome.get_width()/2, 400))
 
             pygame.display.flip()
             clock.tick(30)
