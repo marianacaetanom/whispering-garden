@@ -7,6 +7,7 @@ class TelaInicial:
         # Carregar imagens
         self.imagem_fundo = pygame.image.load('img/tela_inicial.png')
         self.imagem_texto = pygame.image.load('img/texto_tela_inicial.png')
+        self.imagem_texto = pygame.transform.scale(self.imagem_texto, (1000, 600))
         
         # Redimensionar imagens para o tamanho da tela
         largura, altura = window.get_size()
@@ -16,10 +17,10 @@ class TelaInicial:
         self.texto_rect = self.imagem_texto.get_rect(center=(largura//2, altura//2))
 
         # Definir área clicável do botão 
-        botao_largura = 130
-        botao_altura = 50
+        botao_largura = 230
+        botao_altura = 90
         botao_x = (largura - botao_largura) // 2
-        botao_y = altura // 2 + 30 
+        botao_y = int(altura * 0.62)
         
         self.botao_play_rect = pygame.Rect(botao_x, botao_y, botao_largura, botao_altura)
 
