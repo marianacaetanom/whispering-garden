@@ -5,6 +5,7 @@ from tela_gameover import *
 from tela_nome import *
 from gerenciador_pontuacao import GerenciadorPontuacao
 from tela_ranking import TelaRanking
+from tela_vitoria import TelaVitoria
 
 class Jogo:
     def __init__(self):
@@ -27,6 +28,8 @@ class Jogo:
         self.tela_ranking = TelaRanking(self.window, self.gerenciador_pontuacao)
         self.pontos_totais = 0
         self.tempo_inicio_jogo = 0
+
+        self.tela_vitoria = TelaVitoria(self.window, self.largura, self.altura)
    
     def rodar(self):
         rodando = True
@@ -135,20 +138,29 @@ class Jogo:
                     self.estado = "sair"
                 
             elif self.estado == "vitoria":
-                # Tela de vitória - depois vai para ranking
-                self.window.fill((0, 100, 0))
-                fonte = pygame.font.Font(None, 100)
-                texto = fonte.render("VITÓRIA!", True, (255, 255, 255))
-                self.window.blit(texto, (self.largura//2 - texto.get_width()//2, self.altura//2))
-                pygame.display.update()
-                pygame.time.wait(3000)
-                
-                self.estado = "ranking"
+                # calcula tempo jogado em segundos
+                tempo_jogado = (pygame.time.get_ticks() - self.tempo_inicio_jogo) // 1000
+                # pontuacao_final já foi salva antes, mas podemos recalcular/exibir pontos atuais:
+                pontos_exibir = self.pontos_totais
+                moedas_exibir = self.moedas_entre_fases  # ou pegar da tela_jogo se ainda existir
+
+                # mostra a tela (bloqueante até o jogador confirmar)
+                resultado = self.tela_vitoria.show(
+                    nome=self.player_name or "Jogador",
+                    pontos=pontos_exibir,
+                    moedas=moedas_exibir,
+                    tempo_segundos=tempo_jogado
+                )
+
+                # depois de fechar a tela de vitória, vai pro ranking
+                self.estado = resultado  # espera "ranking"
+                # reset básico de estado de jogo
                 self.tela_jogo = None
                 self.fase_atual = 1
                 self.vida_entre_fases = 3
                 self.moedas_entre_fases = 0
                 self.pontos_totais = 0
+
             
             elif self.estado == "ranking":
                 self.tela_ranking.desenhar()
