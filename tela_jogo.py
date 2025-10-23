@@ -50,6 +50,10 @@ class TelaJogo:
 
         # Cria Sprite do jogador
         self.player = Player(self.player_sheet)
+
+        #salvar posição inicial do player para fazer o respawn
+        self.player_pos_inicial_x = self.player.hitbox.x
+        self.player_pos_inicial_y = self.player.hitbox.y
         
         # Cria grupos de sprites
         self.all_sprites = pygame.sprite.Group()
@@ -106,6 +110,24 @@ class TelaJogo:
         self.pontos = 0
         self.pontos_por_moeda = 10
         self.pontos_por_inimigo = 50
+
+    def respawn_player(self):
+        #Respawna o player na posição inicial da fase
+        self.player.hitbox.x = self.player_pos_inicial_x
+        self.player.hitbox.y = self.player_pos_inicial_y
+        self.player.rect.center = self.player.hitbox.center
+        
+        self.player.vel_x = 0
+        self.player.vel_y = 0
+        self.player.vida -= 1
+        
+        som_dano = pygame.mixer.Sound('sons_pygame/dano.mp3')
+        som_dano.set_volume(0.5)
+        som_dano.play()
+        
+        if self.player.vida <= 0:
+            return True  # Game over
+        return False  # Continua jogando
 
     def carregar_inimigos(self):
         inimigos_lista = []
@@ -242,7 +264,9 @@ class TelaJogo:
         keys_pressed = pygame.key.get_pressed()
 
         if self.player.hitbox.y >= 900:
-            return 'gameover'
+            game_over = self.respawn_player()
+            if game_over:
+                return 'gameover'
         
         if self.player.hitbox.x >= 7150:
             self.player.hitbox.x = 7149
