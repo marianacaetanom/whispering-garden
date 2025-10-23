@@ -265,8 +265,5 @@ class TiroPoder(pygame.sprite.Sprite):
     def update(self, delta_t, altura_tela, largura_tela):
         # Move o tiro
         self.rect.x += self.velocidade * delta_t
-        
-        # # Remove o tiro se sair da tela
-        # if self.rect.right < 0 or self.rect.left > largura_tela:
-        #     self.kill()
+    
 
