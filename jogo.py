@@ -79,6 +79,9 @@ class Jogo:
                     self.estado = resultado
                     
                 elif resultado == "gameover":
+                    # Reinicia a fase atual: reseta moedas e reseta vida
+                    self.moedas_entre_fases = 0   
+                    self.vida_entre_fases = 3    
                     # CORREÇÃO: Salva os pontos totais acumulados, não só da fase atual
                     self.pontos_totais = self.tela_jogo.pontos
                     
@@ -104,8 +107,8 @@ class Jogo:
                     self.pontos_totais = 0
                     self.fase_atual = 1
                     self.tela_jogo = None
-                    self.estado = "ranking"  # Mostra ranking após game over
-                    
+                    self.estado = f"fase_{fase_numero}"
+
                 elif resultado == "vitoria":
                     # CORREÇÃO: Salva os pontos totais acumulados
                     self.pontos_totais = self.tela_jogo.pontos
