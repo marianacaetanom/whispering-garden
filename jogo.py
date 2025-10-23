@@ -63,11 +63,12 @@ class Jogo:
                     self.tela_jogo = None  # Força recriação da próxima fase
                     self.estado = resultado
                 elif resultado == "gameover":
-                    # Reinicia a fase atual mantendo moedas mas resetando vida
-                    self.moedas_entre_fases = self.tela_jogo.moedas.qnt_moedas_coletadas
-                    self.vida_entre_fases = 3  # Reseta vida no game over
+                    # Reinicia a fase atual: reseta moedas e reseta vida
+                    self.moedas_entre_fases = 0   
+                    self.vida_entre_fases = 3    
                     self.tela_jogo = None
                     self.estado = f"fase_{fase_numero}"
+
                 elif resultado == "vitoria":
                     self.estado = "vitoria"
                 elif resultado == "sair":
