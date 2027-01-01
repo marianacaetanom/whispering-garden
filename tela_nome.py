@@ -53,10 +53,14 @@ class TelaNome:
             self.window.blit(self.imagem_texto, self.texto_rect)
             # cursor piscante simples
             cursor = "|" if (pygame.time.get_ticks() // 500) % 2 == 0 else ""
-            texto_nome = self.fonte.render(self.nome + cursor, True, (0, 165, 36))
+            texto_nome = self.fonte.render(self.nome + cursor, True, (23, 92, 52))
 
-            # centraliza titulo e input (ou posicione como quiser)
-            self.window.blit(texto_nome, (self.largura*0.5 - texto_nome.get_width()/2, 400))
+            # Reserva espaço para o cursor sem mover o nome quando ele pisca.
+            largura, altura = self.fonte.size(self.nome + "|")
+            campo = pygame.Rect(0, 0, max(64, largura + 28), altura + 14)
+            campo.midtop = (self.window.get_width() // 2, 393)
+            pygame.draw.rect(self.window, (255, 249, 224), campo, border_radius=15)
+            self.window.blit(texto_nome, (campo.centerx - largura // 2, campo.y + 7))
 
             pygame.display.flip()
             clock.tick(30)

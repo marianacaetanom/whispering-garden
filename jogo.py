@@ -17,7 +17,7 @@ class Jogo:
         self.estado = "inicio" 
         self.tela_inicial = TelaInicial(self.window)
         self.tela_jogo = None
-        self.tela_gameover = TelaGameOver(self.window)
+        self.tela_gameover = None
         self.player_name = None
         self.fase_atual = 1
         self.vida_entre_fases = 3
@@ -31,6 +31,16 @@ class Jogo:
 
         self.tela_vitoria = TelaVitoria(self.window, self.largura, self.altura)
    
+    def iniciar_partida(self):
+        self.tela_gameover = None
+        self.tela_jogo = None
+        self.vida_entre_fases = 3
+        self.moedas_entre_fases = 0
+        self.fase_atual = 1
+        self.pontos_totais = 0
+        self.tempo_inicio_jogo = pygame.time.get_ticks()
+        self.estado = "fase_1"
+
     def rodar(self):
         rodando = True
         
@@ -50,14 +60,16 @@ class Jogo:
                 tela_registro = TelaNome(self.window, largura=self.largura, altura=self.altura)
                 nome_jogador = tela_registro.tela_nome()
                 self.player_name = nome_jogador
-                self.estado = "fase_1"
-                # Reset do progresso ao começar novo jogo
-                self.vida_entre_fases = 3
-                self.moedas_entre_fases = 0
-                self.fase_atual = 1
-                self.pontos_totais = 0
-                self.tempo_inicio_jogo = pygame.time.get_ticks()
-                
+                self.iniciar_partida()
+
+            elif self.estado == "gameover":
+                self.tela_gameover.desenhar()
+                resultado = self.tela_gameover.update()
+                if resultado == "reiniciar":
+                    self.iniciar_partida()
+                else:
+                    self.estado = resultado
+
             elif self.estado.startswith("fase_"):
                 fase_numero = int(self.estado.split("_")[1])
                 self.fase_atual = fase_numero
@@ -82,10 +94,6 @@ class Jogo:
                     self.estado = resultado
                     
                 elif resultado == "gameover":
-                    # Reinicia a fase atual: reseta moedas e reseta vida
-                    self.moedas_entre_fases = 0   
-                    self.vida_entre_fases = 3    
-                    # CORREÇÃO: Salva os pontos totais acumulados, não só da fase atual
                     self.pontos_totais = self.tela_jogo.pontos
                     
                     # Salva pontuação no game over
@@ -104,27 +112,13 @@ class Jogo:
                         tempo_jogo=tempo_jogado
                     )
                     
-                    # Reset completo após game over
-                    self.vida_entre_fases = 3
-                    self.moedas_entre_fases = 0
-                    self.pontos_totais = 0
-                    self.fase_atual = 1
+                    self.tela_gameover = TelaGameOver(self.window)
                     self.tela_jogo = None
-                    self.estado = f"fase_{fase_numero}"
+                    self.estado = "gameover"
 
                 elif resultado == "vitoria":
-                    # CORREÇÃO: Salva os pontos totais acumulados
                     self.pontos_totais = self.tela_jogo.pontos
-                    
-                    # Salva pontuação na vitória
-                    tempo_jogado = (pygame.time.get_ticks() - self.tempo_inicio_jogo) // 1000
-                    pontuacao_final = self.calcular_pontuacao_final(
-                        self.pontos_totais,  # Usa pontos totais acumulados
-                        self.tela_jogo.moedas.qnt_moedas_coletadas,
-                        tempo_jogado,
-                        vitoria=True
-                    )
-                    
+                    self.moedas_entre_fases = self.tela_jogo.moedas.qnt_moedas_coletadas
                     self.estado = "vitoria"
                     
                 elif resultado == "sair":
@@ -133,9 +127,8 @@ class Jogo:
             elif self.estado == "vitoria":
                 # calcula tempo jogado em segundos
                 tempo_jogado = (pygame.time.get_ticks() - self.tempo_inicio_jogo) // 1000
-                # pontuacao_final já foi salva antes, mas podemos recalcular/exibir pontos atuais:
                 pontos_exibir = self.pontos_totais
-                moedas_exibir = self.moedas_entre_fases  # ou pegar da tela_jogo se ainda existir
+                moedas_exibir = self.moedas_entre_fases
 
                 # mostra a tela (bloqueante até o jogador confirmar)
                 resultado = self.tela_vitoria.show(

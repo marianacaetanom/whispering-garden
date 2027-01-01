@@ -55,8 +55,6 @@ class Player(pygame.sprite.Sprite):
         self.rect.centery = 800 / 2
         self.hitbox.center = self.rect.center
 
-        # moedas
-        self.moeda = Moeda()
 
         # Guarda o tick da primeira imagem
         self.last_update = pygame.time.get_ticks()
@@ -198,11 +196,6 @@ class Player(pygame.sprite.Sprite):
         
         # Atualiza animação
         self.atualizar_animacao()
-
-        # Verifica colisão com moedas
-        index = self.hitbox.collidelist(self.moeda.hitboxes)
-        if index != -1:
-            self.moeda.coletar_por_indice(index)
 
         # Atualiza o estado de invencibilidade
         self.atualizar_invencibilidade()

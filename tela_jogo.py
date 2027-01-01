@@ -120,14 +120,13 @@ class TelaJogo:
         self.player.vel_x = 0
         self.player.vel_y = 0
         self.player.vida -= 1
+        # Retira os pontos das moedas perdidas e preserva os dos inimigos.
+        self.pontos -= self.moedas.qnt_moedas_coletadas * self.pontos_por_moeda
+        self.moedas.reiniciar()
         
         som_dano = pygame.mixer.Sound('sons_pygame/dano.mp3')
         som_dano.set_volume(0.5)
         som_dano.play()
-        
-        if self.player.vida <= 0:
-            return True  # Game over
-        return False  # Continua jogando
 
     def carregar_inimigos(self):
         inimigos_lista = []
@@ -264,9 +263,10 @@ class TelaJogo:
         keys_pressed = pygame.key.get_pressed()
 
         if self.player.hitbox.y >= 900:
-            game_over = self.respawn_player()
-            if game_over:
+            self.respawn_player()
+            if self.player.vida <= 0:
                 return 'gameover'
+            return 'jogo'
         
         if self.player.hitbox.x >= 7150:
             self.player.hitbox.x = 7149

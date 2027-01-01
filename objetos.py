@@ -62,6 +62,11 @@ class Moeda:
             # centraliza a hitbox no rect da imagem (opcional)
             hitbox.center = rect.center
             self.hitboxes.append(hitbox)
+        self.hitboxes_iniciais = self.hitboxes.copy()
+
+    def reiniciar(self):
+        self.qnt_moedas_coletadas = 0
+        self.hitboxes = self.hitboxes_iniciais.copy()
 
     def draw(self, surface):
         # desenha apenas as moedas que ainda existem (hitbox presente)
