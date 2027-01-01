@@ -111,6 +111,9 @@ class TelaJogo:
         self.pontos_por_moeda = 10
         self.pontos_por_inimigo = 50
 
+    def ganhar_vida(self):
+        self.player.vida += 1
+
     def respawn_player(self):
         #Respawna o player na posição inicial da fase
         self.player.hitbox.x = self.player_pos_inicial_x
@@ -193,14 +196,6 @@ class TelaJogo:
         render_moedas = self.fonte_moedas.render(texto_moedas, True, (224, 158, 1))  # Amarelo
         canvas.blit(render_moedas, (43, 56))
 
-        # desenha as vidas
-        i = 10
-        j = 0
-        while j < self.player.vida:
-            canvas.blit(self.vidas, (i, 10))
-            i += 30
-            j += 1
-        
         # desenha os inimigos
         for inimigo in self.inimigos:
             if inimigo.vivo:
@@ -245,6 +240,10 @@ class TelaJogo:
         # Desenha os tiros
         for tiro in self.grupo_tiros:
             canvas.blit(tiro.image, (tiro.rect.x - self.camera.offset.x, tiro.rect.y - self.camera.offset.y))
+
+        # Mantém os corações à frente dos elementos do cenário.
+        for indice in range(self.player.vida):
+            canvas.blit(self.vidas, (10 + 30 * indice, 10))
 
         # Escala o canvas para o tamanho da janela (efeito zoom)
         canvas_escalado = pygame.transform.scale(canvas, (self.largura, self.altura))

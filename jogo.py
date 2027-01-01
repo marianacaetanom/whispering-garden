@@ -78,6 +78,8 @@ class Jogo:
                     self.tela_jogo = TelaJogo(self.window, fase_numero)
                     # Restaura progresso
                     self.tela_jogo.player.vida = self.vida_entre_fases
+                    if fase_numero > 1:
+                        self.tela_jogo.ganhar_vida()
                     self.tela_jogo.moedas.qnt_moedas_coletadas = self.moedas_entre_fases
                     # Restaura pontos acumulados
                     self.tela_jogo.pontos = self.pontos_totais

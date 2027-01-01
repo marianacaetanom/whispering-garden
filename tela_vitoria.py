@@ -7,6 +7,8 @@ class TelaVitoria:
         self.window = window
         self.largura = largura
         self.altura = altura
+        fundo = pygame.image.load('img/tela_inicial.png')
+        self.imagem_fundo = pygame.transform.scale(fundo, window.get_size())
         pygame.font.init()
         self.titulo_fonte = pygame.font.Font(None, 120)
         self.info_fonte = pygame.font.Font(None, 36)
@@ -50,13 +52,13 @@ class TelaVitoria:
                     break
 
             # --- desenho ---
-            self.window.fill((12, 50, 20))  # fundo verde escuro
+            self.window.blit(self.imagem_fundo, (0, 0))
             # Título
-            titulo = self.titulo_fonte.render("VITÓRIA!", True, (255, 235, 170))
+            titulo = self.titulo_fonte.render("VITÓRIA!", True, (255, 255, 255))
             self.window.blit(titulo, (self.largura//2 - titulo.get_width()//2, 120))
 
             # Subtítulo
-            subt = self.info_fonte.render("Você restaurou o equilíbrio ao jardim", True, (224, 158, 1))
+            subt = self.info_fonte.render("Você restaurou o equilíbrio ao jardim", True, (255, 255, 255))
             self.window.blit(subt, (self.largura//2 - subt.get_width()//2, 240))
 
             # Informações do jogador
@@ -78,7 +80,7 @@ class TelaVitoria:
             # Mensagem para continuar (pisca)
             blink_timer += self.clock.get_time()
             if (pygame.time.get_ticks() // 500) % 2 == 0:
-                continuar_txt = self.small_fonte.render("Pressione ENTER ou clique para continuar", True, (224, 158, 1))
+                continuar_txt = self.small_fonte.render("Pressione ENTER ou clique para continuar", True, (255, 255, 255))
                 self.window.blit(continuar_txt, (self.largura//2 - continuar_txt.get_width()//2, bloco_y + 210))
 
             pygame.display.flip()
